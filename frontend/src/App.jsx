@@ -32,6 +32,29 @@ const APPLY = [
     ],
     phone: ["1644-8000", "한국산업인력공단 고객센터"],
   },
+  // 폴리텍·새일센터: 2026-11-30 공식 누리집에서 확인(선발 절차·대표 전화). 캠퍼스·센터별 연락처는 결과 화면에.
+  {
+    title: "폴리텍 중장년 과정 지원",
+    steps: ["가까운 캠퍼스의 모집 안내에서 학과·접수 날짜 확인", "원서접수 → 면접 → 합격 발표"],
+    links: [
+      { site: "중장년특화과정 안내", icon: "kopo", note: "폴리텍 · 대상·혜택과 전국 캠퍼스",
+        url: "https://www.kopo.ac.kr/content.do?menu=8771" },
+      { site: "캠퍼스별 모집요강", icon: "kopo", note: "폴리텍 입시포털",
+        url: "https://ipsi.kopo.ac.kr/poly/m_118/content.do" },
+    ],
+    phone: ["1588-2282", "한국폴리텍대학 입학 문의"],
+  },
+  {
+    title: "새일센터 상담·교육 (여성)",
+    steps: ["가까운 새일센터에 전화하거나 찾아가 상담", "상담·면접을 거쳐 직업교육·인턴에 참여"],
+    links: [
+      { site: "가까운 새일센터 찾기", icon: "saeil", note: "새일센터 · 전국 159곳 연락처",
+        url: "https://saeil.mogef.go.kr/hom/info/search.do" },
+      { site: "직업교육훈련 신청", icon: "saeil", note: "새일센터 · 지역·직종으로 찾기",
+        url: "https://saeil.mogef.go.kr/hom/edu/edulist.do" },
+    ],
+    phone: ["1544-1199", "여성새로일하기센터"],
+  },
 ];
 
 const FALLBACK_SIDO = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원",
@@ -63,6 +86,10 @@ const FAQ = [
     "지게차, 굴착기, 조리, 제과제빵, 미용 같은 일부 기능사는 거의 매주 시험이 있어서 원하는 날을 골라 접수할 수 있습니다."],
   ["내일배움카드는 누가 받나요?",
     "구직자와 재직자 대부분이 신청할 수 있고 예외가 조금 있습니다. 자격과 본인 부담금은 고용24에서 확인하세요."],
+  ["50대도 돈 들이지 않고 기술을 배울 수 있나요?",
+    "한국폴리텍대학 중장년특화과정은 만 40세 이상 미취업자·영세자영업자가 지원할 수 있고, 교육비·실습재료비·기숙사비를 나라에서 전액 지원합니다. 국비 교육 탭 아래쪽에서 우리 지역 캠퍼스와 모집 안내를 볼 수 있어요."],
+  ["여성 구직자를 따로 도와주는 곳이 있나요?",
+    "여성새로일하기센터(새일센터)가 직업상담, 국비 직업교육, 인턴십, 취업 후 관리까지 도와줍니다. 취업 탭에서 우리 지역 센터 연락처를, 국비 교육 탭에서 올해 열린 교육 수를 볼 수 있어요. 대표 전화는 1544-1199입니다."],
   ["채용공고는 어디서 오나요?",
     "한국노인인력개발원의 중장년·노인 구인정보와 고용센터 채용행사입니다. 알바와 그 밖의 공고는 각 사이트에서 같은 조건으로 검색한 화면을 열어 줍니다."],
 ];
@@ -185,6 +212,12 @@ export default function App() {
   function pickTab(k) {
     setTab(k);
     syncUrl({ tab: k });
+  }
+
+  // 국비 교육 탭의 '새일센터 연락처 보기' → 취업 탭으로 바꾸고 그 목록까지 내려간다
+  function toSaeilCenters() {
+    pickTab("jobs");
+    setTimeout(() => document.getElementById("saeil-centers")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   }
 
   function openArea(k) {
@@ -351,8 +384,11 @@ export default function App() {
               </div>
               <div className="tab-panel" role="tabpanel">
                 {tab === "exams" && <ExamTab data={data.exams} sido={data.query.sido} preset={data.query.preset} />}
-                {tab === "trainings" && <TrainingTab data={data.trainings} sido={data.query.sido} />}
-                {tab === "jobs" && <JobsTab senior={data.senior_jobs} agencies={data.agencies} events={data.events} links={data.links} sido={data.query.sido} />}
+                {tab === "trainings" && (
+                  <TrainingTab data={data.trainings} sido={data.query.sido} free={data.free_training}
+                    centers={data.saeil_centers} onCenters={toSaeilCenters} />
+                )}
+                {tab === "jobs" && <JobsTab senior={data.senior_jobs} agencies={data.agencies} events={data.events} links={data.links} sido={data.query.sido} saeil={data.saeil_centers} />}
                 {tab === "alba" && <AlbaTab links={data.links} sido={data.query.sido} />}
               </div>
             </section>

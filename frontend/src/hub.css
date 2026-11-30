@@ -228,3 +228,46 @@ li.open .chev { transform: rotate(-135deg) translate(-3px, -3px); }
 .rank-count { display: grid; justify-items: end; line-height: 1.35; }
 .rank-local { font-size: 14px; font-weight: 500; color: var(--ink-3); }
 @media (max-width: 640px) { .rank-count { justify-items: start; } .rank-local { font-size: 15px; } }
+
+/* 무료·국비 교육 기관(폴리텍 중장년 과정, 새일센터) — 국비 교육 탭 위쪽 띠 + 아래쪽 묶음, 취업 탭 새일센터 */
+.free-strip { display: flex; align-items: center; gap: 14px; margin: 0 0 22px; padding: 14px 18px; border-radius: var(--r);
+  background: var(--mint-wash); border: 1px solid var(--hair); color: var(--ink); text-decoration: none; }
+.free-strip:hover { border-color: var(--teal); }
+.free-strip-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.free-strip strong { font-size: 17px; font-weight: 650; color: var(--teal-ink); }
+.free-strip-go { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--hair); font-size: 18px; color: var(--teal-ink); }
+.free { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: 160px; }
+.inst-wrap { display: grid; gap: 18px; }
+.inst { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--r); padding: 22px; display: grid; gap: 14px; min-width: 0; }
+.inst-head { display: flex; gap: 12px; align-items: flex-start; }
+.inst-head img { flex: none; margin-top: 2px; border-radius: 6px; }
+.inst-head h4 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.35; }
+.inst-head h4 .pillsm { vertical-align: 3px; }
+.inst-head p { margin: 2px 0 0; }
+.inst-facts { margin: 0; display: grid; gap: 7px; padding: 14px 16px; background: var(--surface-2); border-radius: var(--r-sm); }
+.inst-facts .row { grid-template-columns: 72px minmax(0, 1fr); }
+.inst-points { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 16px; max-width: 46em; }
+.inst-points b { color: var(--teal-ink); }
+.inst-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.inst-btns .btn { padding: 10px 16px; font-size: 16px; }
+.inst-list li { align-items: flex-start; }
+.inst-list li > div:first-child { flex: 1; }
+.inst-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.inst-tags .pillsm { margin-left: 0; }
+.pillsm.link { text-decoration: none; background: var(--mint-wash); color: var(--teal-ink); border: 1px solid var(--hair); }
+.pillsm.link::after { content: "→"; margin-left: 2px; }
+.pillsm.link:hover { border-color: var(--teal); }
+.inst-actions { flex: none; display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.inst-actions .btn { padding: 8px 12px; font-size: 15px; text-align: center; white-space: nowrap; }
+.inst-foot { margin: 0; }
+.inst-foot a { color: var(--link); }
+.inst-foot a[href^="tel:"], .apply-phone a { white-space: nowrap; }
+.saeil-sec { margin-top: 36px; scroll-margin-top: 160px; }
+.saeil-sec .inst-foot { margin-top: 10px; }
+@media (max-width: 760px) {
+  .inst { padding: 18px 16px; }
+  .inst-list li { flex-direction: column; }
+  .inst-actions { flex-direction: row; flex-wrap: wrap; width: 100%; }
+  .inst-actions .btn { flex: 1 1 auto; }
+}

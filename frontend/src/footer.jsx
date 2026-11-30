@@ -12,11 +12,15 @@ const OFFICIAL = [
   ["Q-Net", "https://www.q-net.or.kr", "자격증 시험 접수", "qnet"],
   ["노인일자리 여기", "https://www.seniorro.or.kr", "시니어 구인", "seniorro"],
   ["한국보건의료인국가시험원", "https://www.kuksiwon.or.kr", "요양보호사 시험", "kuksiwon"],
+  ["한국폴리텍대학", "https://www.kopo.ac.kr/content.do?menu=8771", "중장년특화과정", "kopo"],
+  ["여성새로일하기센터", "https://saeil.mogef.go.kr", "여성 취업 지원", "saeil"],
 ];
 
 const PHONES = [
   ["고용노동부 고객상담센터", "1350", "내일배움카드 · 실업급여"],
   ["한국산업인력공단 고객센터", "1644-8000", "자격증 시험"],
+  ["한국폴리텍대학 입학 문의", "1588-2282", "중장년특화과정"],
+  ["여성새로일하기센터", "1544-1199", "여성 취업 상담"],
 ];
 
 const kst = (iso, opts) => new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", ...opts });

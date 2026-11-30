@@ -18,6 +18,7 @@ from app.clients.qnet import fetch_fee, fetch_jm_list, fetch_jm_schedule, fetch_
 from app.clients.senuri import fetch_agencies, fetch_job_detail, fetch_jobs
 from app.clients.work24 import fetch_event_detail, fetch_events, fetch_trainings
 from app.codes import PRESETS, SIDO, SIDO_BRANCHES, SIDO_EVENT_AREA
+from app.institutions import free_training, saeil_centers
 from app.jobcount import job_counts
 from app import freshness
 from app.config import get_settings
@@ -345,6 +346,8 @@ async def hub(
         "events": events,
         "senior_jobs": senior,
         "agencies": agencies,
+        "saeil_centers": saeil_centers(sido),
+        "free_training": free_training(sido, preset),
         "links": links(sido, p["job"], p["alba"]),
     }
 

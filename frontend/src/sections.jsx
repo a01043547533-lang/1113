@@ -410,19 +410,183 @@ function TrainingCard({ t }) {
   );
 }
 
-export function TrainingTab({ data, sido }) {
+export function TrainingTab({ data, sido, free, centers, onCenters }) {
   const [shown, setShown] = useState(PAGE);
-  if (data.error) return <Alert title="국비 교육 과정을 불러오지 못했어요.">잠시 후 다시 시도해 주세요.</Alert>;
   const items = data.items || [];
   return (
     <div>
-      <h3 className="tab-title">{sido}에서 3개월 안에 시작하는 ‘{data.keyword}’ 국비 과정</h3>
-      <p className="tab-note">내일배움카드로 들을 수 있는 과정입니다. 만족도가 높고 개강이 가까운 과정이 위에 있어요.</p>
-      {items.length === 0 && <p className="empty">지금은 시작 예정인 과정이 없어요. 다른 분야를 골라 보세요.</p>}
-      <div className="cards">
-        {items.slice(0, shown).map((t) => <TrainingCard key={t.id + t.round} t={t} />)}
+      {free && <FreeStrip free={free} sido={sido} />}
+      {data.error ? (
+        <Alert title="국비 교육 과정을 불러오지 못했어요.">잠시 후 다시 시도해 주세요. 아래 폴리텍·새일센터 안내는 그대로 볼 수 있어요.</Alert>
+      ) : (
+        <>
+          <h3 className="tab-title">{sido}에서 3개월 안에 시작하는 ‘{data.keyword}’ 국비 과정</h3>
+          <p className="tab-note">내일배움카드로 들을 수 있는 과정입니다. 만족도가 높고 개강이 가까운 과정이 위에 있어요.</p>
+          {items.length === 0 && <p className="empty">지금은 시작 예정인 과정이 없어요. 아래 폴리텍·새일센터 과정이나 다른 분야를 확인해 보세요.</p>}
+          <div className="cards">
+            {items.slice(0, shown).map((t) => <TrainingCard key={t.id + t.round} t={t} />)}
+          </div>
+          <More total={items.length} shown={shown} onMore={() => setShown(shown + PAGE)} />
+        </>
+      )}
+      {free && <FreeTraining free={free} sido={sido} centers={centers} onCenters={onCenters} />}
+    </div>
+  );
+}
+
+// ================================================================ 무료·국비 교육 기관: 폴리텍 중장년 과정, 새일센터 직업교육
+// 안내 문구는 2026-11-30 각 공식 누리집에서 확인한 내용만 쓴다(backend/app/institutions.py 참고).
+const POLY_COURSE = { long: "중장년특화(장기)", intensive: "중장년특화(집중)", women: "여성재취업" };
+const SAEIL_TAGS = ["직업교육훈련", "새일여성인턴", "창업"];   // 구직자에게 바로 쓸모 있는 서비스만 표시
+const fieldName = (f) => f.replaceAll(",", "·");
+
+function FreeStrip({ free, sido }) {
+  const p = free.polytech;
+  const where = p.near.length ? `가까운 ${p.near.join("·")} ${p.items.length}곳` : `${sido} ${p.items.length}곳`;
+  return (
+    <a className="free-strip" href="#free-training">
+      <span className="free-strip-text">
+        <strong>만 40세 이상 미취업자라면 폴리텍 중장년 과정은 교육비·기숙사비까지 전액 국가 지원이에요</strong>
+        <span className="sub">폴리텍 캠퍼스 {where} · 여성이라면 새일센터 국비 직업교육도 있어요</span>
+      </span>
+      <span className="free-strip-go" aria-hidden="true">↓</span>
+    </a>
+  );
+}
+
+function PolyBlock({ p, sido }) {
+  const [shown, setShown] = useState(4);
+  return (
+    <article className="inst">
+      <header className="inst-head">
+        <img src="/favicons/kopo.png" alt="" width="28" height="28" />
+        <div>
+          <h4>한국폴리텍대학 중장년특화과정</h4>
+          <p className="sub">기술을 새로 배워 취업하려는 중장년을 위한 과정</p>
+        </div>
+      </header>
+      <dl className="inst-facts">
+        <Row label="대상">만 40세 이상 미취업자·영세자영업자 <span className="sub">(학력 제한 없음)</span></Row>
+        <Row label="비용">교육비·실습재료비·기숙사비 전액 국가 지원 <span className="sub">· 해당자는 훈련장려금</span></Row>
+        <Row label="선발">원서접수 → 면접 → 합격 발표</Row>
+        <Row label="수료 후">취업 알선과 사후 지도</Row>
+      </dl>
+      {p.near.length > 0 && (
+        <p className="notice">
+          {sido}에는 중장년 과정을 모집하는 캠퍼스가 없어요
+          {p.local_other.length > 0 && ` (${p.local_other.join("·")}는 지금 중장년 과정 안내가 없음)`}.
+          {" "}가까운 {p.near.join("·")} 캠퍼스를 보여 드려요. 기숙사비도 지원돼요.
+        </p>
+      )}
+      <ul className="agencies inst-list">
+        {p.items.slice(0, shown).map((c) => (
+          <li key={c.name}>
+            <div>
+              <strong>{c.name}</strong>
+              <p className="inst-tags">
+                {Object.entries(c.courses).map(([k, url]) => (
+                  <a key={k} className="pillsm link" href={url} target="_blank" rel="noreferrer">{POLY_COURSE[k]} 모집 안내</a>
+                ))}
+              </p>
+              <p className="sub">{c.address}</p>
+            </div>
+            <div className="inst-actions">
+              <a className="btn btn-ghost" href={`tel:${c.phone}`}>{c.phone}</a>
+              <a className="btn btn-ghost" href={c.map_url} target="_blank" rel="noreferrer">지도</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <More total={p.items.length} shown={shown} onMore={() => setShown(shown + 8)} />
+      <p className="inst-foot sub">
+        학과와 모집 날짜는 캠퍼스마다, 학기마다 달라요. ‘모집 안내’를 눌러 확인하세요.
+        {" "}입학 문의 <a href={`tel:${p.phone}`}>{p.phone}</a> (전국 캠퍼스 대표)
+        {" "}· <a href={p.guide_url} target="_blank" rel="noreferrer">과정 안내 원문</a>
+      </p>
+    </article>
+  );
+}
+
+function SaeilEduBlock({ s, sido, centers, onCenters }) {
+  const hit = s.fields.filter((f) => f.count > 0);
+  return (
+    <article className="inst">
+      <header className="inst-head">
+        <img src="/favicons/saeil.png" alt="" width="28" height="28" />
+        <div>
+          <h4>여성새로일하기센터 직업교육 <span className="pillsm">여성 구직자</span></h4>
+          <p className="sub">취업할 뜻이 분명한 구직 여성을 위한 국비 직업교육. 센터에서 상담·면접을 거쳐 뽑아요.</p>
+        </div>
+      </header>
+      <ul className="inst-points">
+        <li>
+          {s.year}년 {sido} 새일센터에서 <b>{num(s.local)}개</b> 과정이 열렸어요
+          {hit.length > 0 && <>. 고른 분야와 가까운 과정은 {hit.map((f) => `‘${fieldName(f.name)}’ ${f.count}개`).join(", ")}</>}
+          {s.fields.length > 0 && hit.length === 0 && <>. 고른 분야와 가까운 과정은 없었어요</>}.
+        </li>
+        {s.early_share != null && (
+          <li>전국 과정의 <b>{s.early_share}%</b>가 1~3월에 신청을 받았어요(특히 {s.peak_months.join("·")}월). 해가 바뀌기 전에 가까운 센터에 상담해 두세요.</li>
+        )}
+      </ul>
+      <div className="inst-btns">
+        <a className="btn btn-ghost" href={s.url} target="_blank" rel="noreferrer">새일센터 교육 찾기 →</a>
+        {centers?.count > 0 && (
+          <button type="button" className="btn btn-ghost" onClick={onCenters}>{sido} 새일센터 {centers.count}곳 연락처 보기</button>
+        )}
       </div>
-      <More total={items.length} shown={shown} onMore={() => setShown(shown + PAGE)} />
+    </article>
+  );
+}
+
+function FreeTraining({ free, sido, centers, onCenters }) {
+  const blocks = {
+    polytech: <PolyBlock key="p" p={free.polytech} sido={sido} />,
+    saeil: <SaeilEduBlock key="s" s={free.saeil} sido={sido} centers={centers} onCenters={onCenters} />,
+  };
+  const order = free.lead === "polytech" ? ["polytech", "saeil"] : ["saeil", "polytech"];
+  return (
+    <section id="free-training" className="free" aria-labelledby="free-title">
+      <h3 id="free-title" className="tab-title">내일배움카드 말고, 이런 곳에서도 배울 수 있어요</h3>
+      <p className="tab-note">나라에서 비용을 대는 교육 기관입니다. 고른 분야와 더 가까운 곳을 위에 두었어요.</p>
+      <div className="inst-wrap">{order.map((k) => blocks[k])}</div>
+    </section>
+  );
+}
+
+// 취업 탭: 여성새로일하기센터 연락처
+function SaeilCenters({ data, sido }) {
+  const [shown, setShown] = useState(6);
+  if (!data?.count) return null;
+  return (
+    <div id="saeil-centers" className="saeil-sec">
+      <h3 className="tab-title">여성이라면: {sido} 여성새로일하기센터 <span className="count">{data.count}곳</span></h3>
+      <p className="tab-note">
+        여성 구직자를 위한 정부 취업 지원 기관이에요. 직업상담, 구인·구직 연결, 국비 직업교육, 인턴십,
+        {" "}취업 후 관리까지 한곳에서 도와줘요. 전화로 상담부터 잡으세요.
+      </p>
+      <ul className="agencies inst-list">
+        {data.items.slice(0, shown).map((c) => (
+          <li key={c.name}>
+            <div>
+              <strong>{c.name}</strong>
+              <p className="inst-tags">
+                {SAEIL_TAGS.filter((t) => c.services.includes(t)).map((t) => <span key={t} className="pillsm">{t}</span>)}
+              </p>
+              <p className="sub">{c.address}</p>
+            </div>
+            <div className="inst-actions">
+              <a className="btn btn-ghost" href={`tel:${c.phone}`}>{c.phone}</a>
+              {c.url && <a className="btn btn-ghost" href={c.url} target="_blank" rel="noreferrer">홈페이지</a>}
+              <a className="btn btn-ghost" href={c.map_url} target="_blank" rel="noreferrer">지도</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <More total={data.items.length} shown={shown} onMore={() => setShown(shown + 12)} />
+      <p className="inst-foot sub">
+        전국 대표 전화 <a href={`tel:${data.phone}`}>{data.phone}</a>
+        {" "}· <a href={data.links.find} target="_blank" rel="noreferrer">새일센터 찾기 원문</a>
+      </p>
     </div>
   );
 }
@@ -508,7 +672,7 @@ function SeniorJobCard({ j }) {
   );
 }
 
-export function JobsTab({ senior, agencies, events, links, sido }) {
+export function JobsTab({ senior, agencies, events, links, sido, saeil }) {
   const [shown, setShown] = useState(PAGE);
   const [agShown, setAgShown] = useState(6);
   const jobs = senior?.items || [];
@@ -541,6 +705,8 @@ export function JobsTab({ senior, agencies, events, links, sido }) {
       {events.error && <Alert title="채용행사를 불러오지 못했어요.">아래 사이트에서 바로 찾아보세요.</Alert>}
       {!events.error && items.length === 0 && <p className="empty">지금 예정된 행사가 없어요.</p>}
       <div className="events">{items.map((e) => <EventCard key={e.id} e={e} />)}</div>
+
+      <SaeilCenters data={saeil} sido={sido} />
 
       {ags.length > 0 && (
         <>
