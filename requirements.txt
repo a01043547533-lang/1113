@@ -1,0 +1,4 @@
+# Vercel 함수(api/index.py)용. 로컬 개발·테스트는 backend/requirements.txt
+fastapi>=0.115
+httpx>=0.27
+pydantic-settings>=2.4
