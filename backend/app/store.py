@@ -141,7 +141,7 @@ def _connect(database_url: str):
     u = urlparse(database_url)
     return pg8000.native.Connection(
         user=unquote(u.username or ""), password=unquote(u.password or ""), host=u.hostname, port=u.port or 5432,
-        database=u.path.lstrip("/"), ssl_context=None if u.hostname in ("localhost", "127.0.0.1") else ssl.create_default_context(),
+        database=u.path.lstrip("/"), ssl_context=False if u.hostname in ("localhost", "127.0.0.1") else ssl.create_default_context(),
         timeout=15,
     )
 
