@@ -1,11 +1,16 @@
-"""데이터 출처별 '마지막으로 원본 API에서 받아 온 시각'을 기억한다(메모리, 서버를 다시 켜면 비워짐).
+"""데이터 출처별 '마지막으로 원본 API에서 받아 온 시각'을 기억한다.
 
-각 클라이언트가 캐시를 거치지 않고 실제로 받아 왔을 때 mark(이름)을 부른다.
-GET /api/status 가 이 값을 그대로 보여 준다.
+각 클라이언트가 캐시를 거치지 않고 실제로 받아 왔을 때 mark(이름)을 부른다(메모리에만 적는다).
+GET /api/status 가 sync(저장소)로 DB 의 기록과 합친 뒤 보여 준다.
+Vercel 에서는 서버가 여러 대로 나뉘어 켜졌다 꺼지므로, 메모리만 보면 '이 서버가 받은 적 없는 자료'가
+'아직 안 받음'으로 보인다. 그래서 합친 기록을 settings 표(key='freshness')에 둔다.
 """
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
+
+SETTING_KEY = "freshness"
 
 # 이름 → (화면 이름, 제공 기관, 다시 받는 주기 설명)
 SOURCES = {
@@ -44,6 +49,38 @@ def set_note(name: str, text: str | None) -> None:
 
 def note(name: str) -> str | None:
     return _note.get(name)
+
+
+def sync(store) -> None:
+    """저장소의 기록과 메모리의 기록을 합친다: 시각은 더 새로운 쪽, 설명은 이 서버가 아는 것이 먼저.
+
+    이 서버가 더 새로운 것을 알고 있을 때만 저장소에 다시 적는다. 저장소가 없으면 아무것도 하지 않는다.
+    """
+    if store is None:
+        return
+    raw = store.get_setting(SETTING_KEY)
+    saved = json.loads(raw) if raw else {}
+    saved_last = {k: datetime.fromisoformat(v) for k, v in (saved.get("last") or {}).items() if k in SOURCES}
+    saved_note = {k: v for k, v in (saved.get("note") or {}).items() if k in SOURCES and v}
+
+    changed = False
+    for name, t in list(_last.items()):
+        if name not in saved_last or t > saved_last[name]:
+            changed = True
+    for name, t in saved_last.items():
+        if name not in _last or t > _last[name]:
+            _last[name] = t
+    for name, text in _note.items():
+        if saved_note.get(name) != text:
+            changed = True
+    for name, text in saved_note.items():
+        _note.setdefault(name, text)
+
+    if changed:
+        store.set_setting(SETTING_KEY, json.dumps({
+            "last": {k: v.isoformat(timespec="seconds") for k, v in _last.items()},
+            "note": dict(_note),
+        }, ensure_ascii=False))
 
 
 def reset() -> None:   # 테스트용

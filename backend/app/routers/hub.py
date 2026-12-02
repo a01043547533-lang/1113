@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.cleaning.events import clean_event, upcoming
 from app.cleaning.qnet import clean_schedule, clean_venues, parse_fee, training_keyword
@@ -22,6 +22,7 @@ from app.institutions import free_training, saeil_centers
 from app.jobcount import job_counts
 from app import freshness
 from app.config import get_settings
+from app.store import get_store
 
 router = APIRouter(prefix="/api", tags=["hub"])
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -76,9 +77,13 @@ def meta():
 
 
 @router.get("/status")
-def status():
+def status(store=Depends(get_store)):
     """출처별 마지막 갱신 시각. 화면 아래 '데이터 갱신 현황'에 쓴다."""
     from datetime import datetime, timezone
+    try:
+        freshness.sync(store)   # 다른 서버가 받아 온 시각도 함께 보여 준다
+    except Exception:
+        pass                    # DB 가 잠깐 안 되면 이 서버가 아는 것만 보여 준다
     st = stats()
     files = sorted(DATA_DIR.glob("qnet_stats_*.json"))
     built = st.get("built_at") or datetime.fromtimestamp(files[-1].stat().st_mtime, timezone.utc).isoformat(timespec="seconds")
