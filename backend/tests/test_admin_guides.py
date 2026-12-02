@@ -204,3 +204,11 @@ def test_request_deploy_failure_is_reported_not_raised(monkeypatch):
     for http in (FakeHttp(status=500), FakeHttp(boom=True)):
         result, store = run_deploy(monkeypatch, "https://hook.example/x", http)
         assert result == "failed" and store.get_setting("last_deploy_request") is None
+
+
+def test_write_through_a_proxy_that_forwards_the_public_host_is_accepted(owner, deploys):
+    # 앞단(프록시·CDN)이 Host 를 바꿔도 원래 주소를 x-forwarded-host 로 넘겨주면 같은 사이트로 본다
+    headers = {"origin": "https://jobmatch50.biz", "host": "internal:8000", "x-forwarded-host": "jobmatch50.biz"}
+    assert owner.client.post(G, json=body(), headers=headers).status_code == 201
+    headers["origin"] = "https://evil.example"
+    assert owner.client.post(G, json=body("other-guide"), headers=headers).status_code == 403

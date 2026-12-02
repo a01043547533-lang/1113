@@ -32,7 +32,8 @@ async def hit(request: Request, settings: Settings = Depends(get_settings), stor
         return NOTHING
     now = datetime.now(timezone.utc)
     day = now.astimezone(visits.KST).date()
-    ref_host, keyword = visits.parse_referrer(data.get("ref"), request.headers.get("host", ""))
+    own_host = request.headers.get("x-forwarded-host") or request.headers.get("host", "")
+    ref_host, keyword = visits.parse_referrer(data.get("ref"), own_host)
     row = {
         "id": secrets.token_urlsafe(12), "day": day.isoformat(), "at": now.isoformat(timespec="seconds"),
         # IP 와 브라우저 정보는 이 값을 만드는 데만 쓰고 저장하지 않는다

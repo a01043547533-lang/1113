@@ -85,7 +85,10 @@ def today_kst() -> str:
 def check_origin(request: Request) -> None:
     """다른 사이트에서 몰래 보낸 쓰기 요청을 막는다(브라우저가 붙이는 Origin 이 우리 주소와 다르면 거절)."""
     origin = request.headers.get("origin")
-    if origin and urlparse(origin).netloc != request.headers.get("host", ""):
+    # 앞단(프록시·CDN)이 Host 를 바꾸는 경우 원래 주소는 x-forwarded-host 에 온다.
+    # 다른 사이트의 페이지는 방문자 브라우저에서 이 헤더를 마음대로 붙일 수 없으므로 믿어도 된다.
+    ours = {request.headers.get("host", ""), request.headers.get("x-forwarded-host", "")} - {""}
+    if origin and urlparse(origin).netloc not in ours:
         raise HTTPException(403, "다른 사이트에서 온 요청은 받지 않습니다.")
 
 
