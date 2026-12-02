@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/build-guides.mjs",
+    "build": "vite build && node scripts/build.mjs",
     "preview": "vite preview",
     "test": "node --test scripts/"
   },
@@ -14,8 +14,10 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@vitejs/plugin-react": "^4.3.1",
-    "vite": "^5.4.0",
-    "marked": "12.0.2"
+    "marked": "12.0.2",
+    "pg": "^8.23.1",
+    "vite": "^5.4.0"
   }
 }

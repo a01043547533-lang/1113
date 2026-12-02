@@ -1,4 +1,4 @@
-// 안내 글과 필수 페이지를 완성된 HTML 로 만든다.  (vite build 다음에 실행)
+// 안내 글과 필수 페이지를 완성된 HTML 로 만든다.  (실행 입구는 scripts/build.mjs)
 //   안내 글: dist/guide/<글주소>/index.html      필수 페이지(content/pages/*.md): dist/<이름>/index.html
 //
 // 사이트 본체는 자바스크립트로 그리는 한 장짜리 화면이라 검색엔진·애드센스 심사 로봇이 내용을 잘 읽지 못한다.
@@ -12,7 +12,7 @@
 // 다른 주소로 시험 배포할 때만 SITE_URL 환경 변수로 바꾼다.
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -255,13 +255,4 @@ ${items}
     }
   }
   return { guides: guides.length, pages: pageUrls.length };
-}
-
-// `node scripts/build-guides.mjs` 로 직접 돌렸을 때만 실행(시험에서 import 할 때는 실행하지 않음)
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const outDir = path.resolve(ROOT, process.env.OUT_DIR || "dist");
-  const site = process.env.SITE_URL || DEFAULT_SITE;
-  const guides = loadGuidesFromFiles();
-  const done = await build({ outDir, site, guides });
-  console.log(`안내 글 ${done.guides}편, 필수 페이지 ${done.pages}개 → ${outDir} (sitemap·rss: ${site})`);
 }
