@@ -1,6 +1,6 @@
 # 50+ 재취업 길잡이 (jobmatch50)
 
-**배포 주소: http://3.105.22.205** (AWS EC2 시드니, 탄력적 IP로 고정, Docker Compose)
+**배포 주소: https://jobmatch50.biz** (Vercel. 정적 파일 + 파이썬 함수 `api/index.py`)
 
 50대 이상 중장년 구직자를 위한 재취업 정보 통합 서비스. **배우고, 취득하고, 다시 일하기.**
 거주 지역(시·도)과 관심 분야(조리·제과제빵, 운전·중장비, 전기·설비, 요양·돌봄, 경비, 사무·부동산 등 10개)를 고르면
@@ -13,7 +13,8 @@
 | 취업 | **지금 접수 중인 중장년 채용공고**(50세 이상 우대 표시, 고용24 원문 링크) + 고용센터 채용행사·현장면접 + **여성새로일하기센터**(시·도별 연락처·홈페이지·지도) + 60세 이상용 노인일자리 기관 + 고용24·사람인·잡코리아 검색 바로가기 | 한국노인인력개발원 API, 고용24 채용행사 API |
 | 알바 | 알바몬·당근알바 같은 조건 검색 바로가기, 알바 주의사항 | (공개 API 없음 → 링크만) |
 
-무료, 회원가입 없음, **개인정보를 수집·저장하지 않는다** (로그인·DB 없음).
+무료, 회원가입 없음, **방문자의 이름·연락처 같은 개인정보를 수집·저장하지 않는다.**
+관리자 페이지(`/admin/`)만 로그인과 DB 를 쓴다(아래 ‘관리자 페이지’ 참고).
 
 - 프런트: React 18 + Vite
 - 백엔드: FastAPI (외부 API 호출 + 정제 + 메모리 캐시)
@@ -260,3 +261,54 @@ bash deploy/docker-deploy.sh           # 도커 설치 → 빌드 → 실행 →
 - 사람인 API 승인 시 일반 채용공고도 연결
 - 자격증 상세에서 종목별 시험장(실기 장소) 연결
 - 분야별 "다음 달 접수 마감 자격증" 모아보기 (블로그 글 소재)
+
+## 관리자 페이지 (`/admin/`)
+
+운영자가 브라우저에서 안내 글을 쓰고 공개하는 화면이다. 설계는 `docs/superpowers/specs/2026-12-02-admin-design.md`.
+
+- **글**: 쓰기·고치기·임시 저장·공개·내리기·지우기, 사진 넣기. 공개하면 Vercel 이 사이트를 다시 만들어 1~2분 뒤 `/guide/<주소>/` 에 정적 페이지로 나간다(sitemap·RSS·llms.txt 포함).
+- **방문 통계**: 하루 방문자 수, 어디서 왔는지, 검색어(넘어오는 것만), 시간대, 본 페이지와 머문 시간. 쿠키를 쓰지 않고 IP 를 저장하지 않는다. 180일 보관.
+- **관리자 여러 명**: 대표(환경 변수의 계정)가 다른 관리자를 더하고 뺀다.
+- 검색에 잡히지 않게 `noindex` 와 `robots.txt` 로 막았고, 사이트 메뉴에 링크가 없다. 주소를 직접 쳐서 들어간다.
+
+### 처음 한 번 Vercel 에서 할 일
+
+1. **DB 만들기**: 프로젝트 → Storage → Create Database → **Neon**(무료) → 이 프로젝트에 Connect. `DATABASE_URL` 이 자동으로 들어온다.
+2. **사진 저장소 만들기**: Storage → Create → **Blob** → 접근 방식 **Public** → Connect. `BLOB_READ_WRITE_TOKEN` 이 자동으로 들어온다. (안 만들면 사진 올리기만 꺼진다.)
+3. **배포 훅 만들기**: Settings → Git → Deploy Hooks → 이름 `admin`, 가지 `main` → Create → 나온 주소를 복사.
+4. **환경 변수 넣기**: Settings → Environment Variables 에 아래 네 개를 넣는다(Production).
+
+   | 이름 | 값 |
+   |---|---|
+   | `ADMIN_EMAIL` | 대표 관리자 로그인 이메일 |
+   | `ADMIN_PASSWORD` | 대표 관리자 비밀번호(길게. 이메일이 공개 문의 메일과 같으므로 특히) |
+   | `SESSION_SECRET` | 아무 긴 글자열(40자 이상. 로그인 표 서명에 쓴다) |
+   | `DEPLOY_HOOK_URL` | 3번에서 복사한 주소 |
+
+5. **다시 배포**: Deployments → 맨 위 배포의 ⋯ → Redeploy. 이 빌드가 DB 에 표를 만들고 `frontend/content/guides/*.md` 의 글을 한 번 넣는다.
+6. `https://jobmatch50.biz/admin/` 에서 로그인한다.
+
+네 값(`DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`) 중 하나라도 없으면 관리자 기능 전체가 닫힌다(기본 비밀번호 없음).
+대표 비밀번호를 바꾸려면 Vercel 의 `ADMIN_PASSWORD` 를 고치고 다시 배포한다.
+
+### 글은 어디에 있나
+
+- DB 를 연결한 뒤에는 **DB 가 글의 주인**이다. `frontend/content/guides/*.md` 는 처음 한 번 넣는 데만 쓰이고, 그 뒤로는 DB 없이 내 PC 에서 빌드할 때만 쓰인다.
+- 빌드(`npm run build`)는 `DATABASE_URL` 이 있으면 DB 의 공개 글로, 없으면 글 파일로 만든다. DB 에 닿지 못하면 빌드가 실패해 이전 배포가 그대로 남는다.
+- 필수 페이지(개인정보처리방침·소개·문의)는 `frontend/content/pages/*.md` 를 고친다.
+
+### 내 PC 에서 눌러 보기
+
+```bash
+cd backend && python -m tests.run_admin_dev                     # DB 없이 메모리에 저장하는 시험 서버(8010번)
+cd frontend && API_URL=http://127.0.0.1:8010 npm run dev         # http://localhost:5173/admin/  (dev@example.com / dev-password-1234)
+```
+
+### 시험
+
+```bash
+cd backend && pytest            # 관리자 API·통계·사진(가짜 저장소로)
+cd frontend && npm test         # 빌드 스크립트, DB 에서 글 읽기(PGlite = 프로그램 안에서 도는 진짜 Postgres)
+```
+
+진짜 Postgres 에 대고 저장 층(`PgStore`)을 시험하려면 `backend/tests/test_pgstore.py` 맨 위 설명을 따른다.
