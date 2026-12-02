@@ -56,4 +56,5 @@
   display: flex; flex-wrap: wrap; gap: 6px 24px; padding-block: 22px 40px; border-top: 1px solid var(--line);
   font-size: 14px; color: var(--ink-3);
 }
-.foot-bottom p:last-child { flex-basis: 100%; }
+.foot-bottom p:nth-last-child(-n+2) { flex-basis: 100%; }
+.foot-links a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding-block: 8px; }

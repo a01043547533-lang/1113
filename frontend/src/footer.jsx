@@ -217,6 +217,7 @@ export default function Footer({ onSearch, onArea, statusApi }) {
           <p>© 2026 50+ 재취업 길잡이</p>
           <p>이름·연락처 같은 개인정보를 모으거나 저장하지 않습니다.</p>
           <p>자료 출처: 한국산업인력공단, 고용24, 한국노인인력개발원 공공데이터(OPEN-API). 최신 내용은 각 기관에서 확인하세요.</p>
+          <p className="foot-links"><a href="/about/">소개</a> · <a href="/contact/">문의</a> · <a href="/privacy/">개인정보처리방침</a></p>
         </div>
       </div>
     </footer>
