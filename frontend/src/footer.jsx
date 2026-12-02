@@ -3,7 +3,7 @@ import { Arrow, Icon, Logo } from "./art.jsx";
 
 const OPERATOR = {
   team: "재취업 길잡이 운영팀",
-  email: "cdh7533@naver.com",
+  email: "cdhlove2@naver.com",
   blog: { label: "운영 블로그", url: "https://blog.naver.com/cdh7533" },
 };
 
@@ -145,6 +145,12 @@ export default function Footer({ onSearch, onArea, statusApi }) {
                   </button>
                 </li>
               ))}
+              <li>
+                <a className="fi" href="/guide/">
+                  <span className="fi-icon"><Icon name="book" size={16} /></span>
+                  <span className="fi-text"><span className="fi-title">안내 글</span><span className="fi-sub">공공 데이터로 분석한 재취업 정보</span></span>
+                </a>
+              </li>
               <li>
                 <a className="fi" href="#faq">
                   <span className="fi-icon"><Icon name="help" size={16} /></span>

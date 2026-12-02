@@ -7,8 +7,8 @@
 //   title, description(검색 결과 설명, 80~160자), published, updated(YYYY-MM-DD),
 //   cta_label·cta_url(글 끝 '사이트에서 바로 찾기' 버튼), order(목록 순서, 작은 수가 위)
 //
-// SITE_URL(예: https://jobmatch50.kr)을 주면 canonical 주소, sitemap.xml, rss.xml 도 만든다(도메인 생기면 설정).
-// RSS·sitemap 은 전체 주소(https://도메인/...)가 필요한 형식이라 도메인 없이는 만들지 않는다.
+// canonical 주소, sitemap.xml, rss.xml 은 전체 주소(https://도메인/...)가 필요해서 운영 도메인(SITE)으로 만든다.
+// 다른 주소로 시험 배포할 때만 SITE_URL 환경 변수로 바꾼다.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,11 +17,9 @@ import { marked } from "marked";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = path.join(ROOT, "content", "guides");
 const OUT = path.resolve(ROOT, process.env.OUT_DIR || "dist");
-// 도메인을 정하면 SITE_URL 로 넣는다. Vercel 빌드에서는 SITE_URL 이 없으면 Vercel 이 알려 주는 운영 주소(○○.vercel.app 또는 연결한 도메인)를 쓴다.
-const SITE = (process.env.SITE_URL
-  || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "")).replace(/\/$/, "");
+const SITE = (process.env.SITE_URL || "https://jobmatch50.biz").replace(/\/$/, "");
 const NAME = "50+ 재취업 길잡이";
-const OPERATOR = { team: "재취업 길잡이 운영팀", email: "cdh7533@naver.com" };
+const OPERATOR = { team: "재취업 길잡이 운영팀", email: "cdhlove2@naver.com" };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ymd = (s) => { const [y, m, d] = s.split("-").map(Number); return `${y}년 ${m}월 ${d}일`; };
@@ -52,6 +50,8 @@ renderer.link = (href, title, text) => {
 const baseTable = renderer.table.bind(renderer);
 renderer.table = (header, body) => `<div class="table-wrap">${baseTable(header, body)}</div>`;
 marked.use({ renderer, gfm: true });
+// marked 는 굵은 글씨가 따옴표·괄호·% 로 끝나고 바로 한글이 붙으면(**“…”**입니다) 별표를 그대로 내보낸다. 그래서 굵은 글씨는 먼저 바꿔 둔다.
+const md = (text) => marked.parse(text.replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>"));
 
 function page({ title, description, urlPath, body, jsonld, type = "article" }) {
   const canonical = SITE ? `${SITE}${urlPath}` : null;
@@ -86,7 +86,7 @@ ${body}
 <footer class="g-foot">
   <div class="g-wrap">
     <p><strong>${NAME}</strong> · 50세 이상을 위한 무료 재취업 정보. 회원가입이 없고 개인정보를 모으지 않습니다.</p>
-    <p>운영: ${OPERATOR.team} · 문의 <a href="mailto:${OPERATOR.email}">${OPERATOR.email}</a> · <a href="/guide/">안내 글 전체</a> · <a href="/">처음 화면</a></p>
+    <p>운영: ${OPERATOR.team} · 문의 <a href="mailto:${OPERATOR.email}">${OPERATOR.email}</a> · <a href="/guide/">안내 글 전체</a> · <a href="/rss.xml">RSS 구독</a> · <a href="/">처음 화면</a></p>
   </div>
 </footer>
 </body>
@@ -105,7 +105,7 @@ function articleHtml(g, all) {
   <h1>${esc(meta.title)}</h1>
   <p class="g-meta">${OPERATOR.team} · ${meta.updated !== meta.published ? `${ymd(meta.updated)} 고침 (처음 ${ymd(meta.published)})` : `${ymd(meta.published)}`}</p>
   <div class="g-body">
-${marked.parse(g.body)}
+${md(g.body)}
   </div>
   ${cta}
 </article>
@@ -139,7 +139,7 @@ function main() {
   fs.writeFileSync(path.join(OUT, "guide", "index.html"), page({
     title: `안내 글 | ${NAME}`, type: "website", urlPath: "/guide/",
     description: "50세 이상 재취업에 필요한 자격증·국비 교육·취업 지원 기관 정보를 공공 데이터로 분석하고 정리한 글입니다.",
-    body: `<section class="g-list"><h1>안내 글</h1><p class="g-lead">공공 데이터를 직접 모아 분석하고, 공식 누리집에서 확인한 내용만 씁니다. 글마다 출처와 확인한 날짜를 적어 둡니다.</p><ul>${list}</ul></section>`,
+    body: `<section class="g-list"><h1>안내 글</h1><p class="g-lead">공공 데이터를 직접 모아 분석하고, 공식 누리집에서 확인한 내용만 씁니다. 글마다 출처와 확인한 날짜를 적어 둡니다. 새 글은 <a href="/rss.xml">RSS</a>로 받아 볼 수 있습니다.</p><ul>${list}</ul></section>`,
   }));
 
   }
@@ -156,7 +156,7 @@ function main() {
     const items = [...guides].sort((x, y) => y.meta.published.localeCompare(x.meta.published)).map((g) => {
       const url = `${SITE}/guide/${g.meta.slug}/`;
       // 본문 안의 /로 시작하는 링크는 전체 주소로(RSS 리더에서도 눌리게)
-      const html = marked.parse(g.body).replace(/(href|src)="\/(?!\/)/g, `$1="${SITE}/`);
+      const html = md(g.body).replace(/(href|src)="\/(?!\/)/g, `$1="${SITE}/`);
       return `    <item>
       <title>${esc(g.meta.title)}</title>
       <link>${url}</link>

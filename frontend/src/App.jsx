@@ -242,6 +242,7 @@ export default function App() {
             <button type="button" onClick={() => openArea("exams")}>자격증 시험</button>
             <button type="button" onClick={() => openArea("jobs")}>채용 · 알바</button>
             <a href="#apply">신청·접수</a>
+            <a href="/guide/">안내 글</a>
             <a href="#faq">자주 묻는 질문</a>
           </nav>
           {/* 휴대폰(900px 이하)에서는 위 메뉴가 숨겨져서, 같은 메뉴를 펼쳐 보는 버튼 */}
@@ -265,6 +266,7 @@ export default function App() {
               <button type="button" onClick={() => menuGo(() => openArea("exams"))}>자격증 시험</button>
               <button type="button" onClick={() => menuGo(() => openArea("jobs"))}>채용 · 알바</button>
               <a href="#apply" onClick={() => setMenuOpen(false)}>신청·접수</a>
+              <a href="/guide/">안내 글</a>
               <a href="#faq" onClick={() => setMenuOpen(false)}>자주 묻는 질문</a>
             </div>
           </nav>
