@@ -26,8 +26,20 @@ renderer.link = (href, title, text) => {
   return /^https?:\/\//i.test(href) ? html.replace("<a ", '<a target="_blank" rel="noopener" ') : html;
 };
 renderer.image = (href, title, text) => (SAFE_IMAGE.test(href || "") ? baseImage(href, title, text) : esc(text || ""));
-// 표는 휴대폰에서 옆으로 밀어 볼 수 있게 감싼다
-renderer.table = (header, body) => `<div class="table-wrap">${baseTable(header, body)}</div>`;
+// 표: 좁은 화면에서도 읽을 수 있게 내보낸다.
+//   - 칸(td)마다 그 열의 머리글을 data-label 로 붙인다 → 휴대폰에서는 한 줄을 '머리글: 값' 묶음(카드)으로 보여 줄 수 있다
+//   - 열이 4개 이상이면 table-cards 표시를 붙인다(열이 적은 표는 그대로 표로 보여도 화면에 들어간다)
+const CARD_COLUMNS = 4;
+renderer.table = (header, body) => {
+  const labels = [...header.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)]
+    .map((m) => m[1].replace(/<[^>]*>/g, "").replaceAll(BOLD_OPEN, "").replaceAll(BOLD_CLOSE, "").replace(/\s+/g, " ").trim().replace(/"/g, "&quot;"));
+  const labelled = body.replace(/<tr>([\s\S]*?)<\/tr>/g, (row, cells) => {
+    let i = 0;
+    return `<tr>${cells.replace(/<td/g, () => `<td data-label="${labels[i++] ?? ""}"`)}</tr>`;
+  });
+  const cls = labels.length >= CARD_COLUMNS ? "table-wrap table-cards" : "table-wrap";
+  return `<div class="${cls}">${baseTable(header, labelled)}</div>`;
+};
 
 const marked = new Marked({ gfm: true, renderer });
 
