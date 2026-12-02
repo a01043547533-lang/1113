@@ -9,7 +9,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
 
-from app import auth, visits
+from app import auth, images, visits
 from app.config import Settings
 from app.store import SLUG_RE, AdminExists, NotFound, SlugTaken, get_store
 
@@ -285,3 +285,28 @@ def stats(days: int = 30, _: dict = Depends(auth.require_admin), store=Depends(g
     today = datetime.now(KST).date()
     store.purge_visits(today - timedelta(days=visits.KEEP_DAYS))
     return visits.summarize(store.visits_since(today - timedelta(days=days - 1)), today, days)
+
+
+# ---------------------------------------------------------------- 사진 올리기
+
+@router.post("/images", status_code=201, dependencies=[Depends(check_origin)])
+async def upload_image(request: Request, _: dict = Depends(auth.require_admin),
+                       settings: Settings = Depends(auth.require_configured)):
+    """요청 본문이 곧 사진 파일이다. 올리면 글에 넣을 공개 주소를 돌려준다."""
+    if not settings.BLOB_READ_WRITE_TOKEN:
+        raise HTTPException(503, "사진 저장소가 연결되지 않았습니다. Vercel 에서 Blob 저장소를 만들어 연결해 주세요.")
+    too_big = HTTPException(413, "사진은 한 장에 4MB 까지 올릴 수 있습니다.")
+    if int(request.headers.get("content-length") or 0) > images.MAX_BYTES:
+        raise too_big
+    data = await request.body()
+    if len(data) > images.MAX_BYTES:
+        raise too_big
+    kind = images.sniff(data)
+    if kind is None:
+        raise HTTPException(415, "jpg, png, webp, gif 사진만 올릴 수 있습니다.")
+    ext, content_type = kind
+    try:
+        url = await images.upload(data, images.new_pathname(ext), content_type)
+    except Exception:
+        raise HTTPException(502, "사진 저장소에 올리지 못했습니다. 잠시 뒤 다시 해 주세요.")
+    return {"url": url}
