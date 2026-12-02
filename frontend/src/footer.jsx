@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Arrow, Icon, Logo } from "./art.jsx";
+import { Arrow, Icon, Logo, SiteMark } from "./art.jsx";
 
 const OPERATOR = {
   team: "재취업 길잡이 운영팀",
@@ -164,7 +164,7 @@ export default function Footer({ onSearch, onArea, statusApi }) {
               {OFFICIAL.map(([n, url, sub, icon]) => (
                 <li key={n}>
                   <a className="fi" href={url} target="_blank" rel="noreferrer">
-                    <span className="fi-icon img"><img src={`/favicons/${icon}.png`} alt="" width="18" height="18" loading="lazy" /></span>
+                    <span className="fi-icon"><SiteMark icon={icon} name={n} /></span>
                     <span className="fi-text"><span className="fi-title">{n}</span><span className="fi-sub">{sub}</span></span>
                   </a>
                 </li>

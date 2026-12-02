@@ -105,7 +105,7 @@ ${body}
 <footer class="g-foot">
   <div class="g-wrap">
     <p><strong>${NAME}</strong> · 50세 이상을 위한 무료 재취업 정보. 회원가입이 없고 이름·연락처 같은 개인정보를 모으지 않습니다.</p>
-    <p>운영: ${OPERATOR.team} · 문의 <a href="mailto:${OPERATOR.email}">${OPERATOR.email}</a> · <a href="/guide/">안내 글 전체</a> · <a href="/rss.xml">RSS 구독</a> · <a href="/">처음 화면</a></p>
+    <p>운영: ${OPERATOR.team} · 문의 <a href="mailto:${OPERATOR.email}">${OPERATOR.email}</a> · <a href="/guide/">안내 글 전체</a> · <a href="/">처음 화면</a></p>
     <p>${PAGES.map(([slug, label]) => `<a href="/${slug}/">${label}</a>`).join(" · ")}</p>
   </div>
 </footer>

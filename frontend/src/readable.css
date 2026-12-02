@@ -216,3 +216,10 @@ p, li, dd { text-wrap: pretty; }
 /* '본문으로 건너뛰기' 링크: 글자가 커져도 화면 위로 비치지 않게 자기 높이만큼 올려 숨긴다 */
 .skip { top: 0; transform: translateY(-120%); }
 .skip:focus { top: 12px; transform: none; }
+
+/* ---------- 기관 표시: 그림(작은 파비콘) 대신 글자 ----------
+   파비콘 원본이 16~48px 이라 화질 좋은 휴대폰에서 뭉개져 보였다. 글자는 어느 화면에서나 또렷하다. */
+.site-mark { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; line-height: 1; color: var(--teal-ink); }
+.links .fav { background: var(--mint-wash); border-color: transparent; box-shadow: none; }
+.links .fav .site-mark { font-size: 18px; }
+.inst-mark { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-top: 2px; border-radius: 10px; background: var(--mint-wash); }

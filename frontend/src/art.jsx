@@ -43,6 +43,13 @@ export function Icon({ name, size = 18 }) {
   );
 }
 
+// 기관·사이트 표시. 각 기관의 파비콘(16~48px)은 화질 좋은 휴대폰 화면에서 뭉개져 보여서,
+// 그림 대신 글자 한두 자로 표시한다(어느 화면에서나 또렷하다).
+const SITE_MARKS = { work24: "24", qnet: "Q", seniorro: "노", kuksiwon: "국", kopo: "폴", saeil: "새" };
+export function SiteMark({ icon, name = "" }) {
+  return <span className="site-mark" aria-hidden="true">{SITE_MARKS[icon] || name.trim().slice(0, 1)}</span>;
+}
+
 export function Arrow({ size = 20 }) {
   return <Icon name="arrow" size={size} />;
 }

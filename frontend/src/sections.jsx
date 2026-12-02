@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SiteMark } from "./art.jsx";
 
 export const won = (n) => (n == null ? "-" : n.toLocaleString("ko-KR") + "원");
 const num = (n) => (n == null ? "-" : n.toLocaleString("ko-KR"));
@@ -459,7 +460,7 @@ function PolyBlock({ p, sido }) {
   return (
     <article className="inst">
       <header className="inst-head">
-        <img src="/favicons/kopo.png" alt="" width="28" height="28" />
+        <span className="inst-mark"><SiteMark icon="kopo" /></span>
         <div>
           <h4>한국폴리텍대학 중장년특화과정</h4>
           <p className="sub">기술을 새로 배워 취업하려는 중장년을 위한 과정</p>
@@ -512,7 +513,7 @@ function SaeilEduBlock({ s, sido, centers, onCenters }) {
   return (
     <article className="inst">
       <header className="inst-head">
-        <img src="/favicons/saeil.png" alt="" width="28" height="28" />
+        <span className="inst-mark"><SiteMark icon="saeil" /></span>
         <div>
           <h4>여성새로일하기센터 직업교육 <span className="pillsm">여성 구직자</span></h4>
           <p className="sub">취업할 뜻이 분명한 구직 여성을 위한 국비 직업교육. 센터에서 상담·면접을 거쳐 뽑아요.</p>
@@ -599,7 +600,7 @@ export function LinkGrid({ items }) {
         <li key={l.site}>
           <a href={l.url} target="_blank" rel="noreferrer">
             <span className="fav" aria-hidden="true">
-              {l.icon ? <img src={`/favicons/${l.icon}.png`} alt="" width="28" height="28" loading="lazy" /> : l.site.slice(0, 1)}
+              <SiteMark icon={l.icon} name={l.site} />
             </span>
             <strong>{l.site}</strong>
             {l.note && <span className="sub">{l.note}</span>}
