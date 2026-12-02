@@ -4,7 +4,6 @@ import { Arrow, Icon, Logo } from "./art.jsx";
 const OPERATOR = {
   team: "재취업 길잡이 운영팀",
   email: "cdhlove2@naver.com",
-  blog: { label: "운영 블로그", url: "https://blog.naver.com/cdh7533" },
 };
 
 const OFFICIAL = [
@@ -201,12 +200,6 @@ export default function Footer({ onSearch, onArea, statusApi }) {
                 <a className="fi" href={`mailto:${OPERATOR.email}`}>
                   <span className="fi-icon"><Icon name="mail" size={16} /></span>
                   <span className="fi-text"><span className="fi-title fi-copy">{OPERATOR.email}</span><span className="fi-sub">문의 메일 · 누르면 메일 쓰기</span></span>
-                </a>
-              </li>
-              <li>
-                <a className="fi" href={OPERATOR.blog.url} target="_blank" rel="noreferrer">
-                  <span className="fi-icon"><Icon name="pen" size={16} /></span>
-                  <span className="fi-text"><span className="fi-title">{OPERATOR.blog.label}</span><span className="fi-sub">재취업 정보 글</span></span>
                 </a>
               </li>
             </ul>
