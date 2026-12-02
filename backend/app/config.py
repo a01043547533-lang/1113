@@ -24,6 +24,15 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: str = "http://localhost:5173"
 
+    # --- 관리자 페이지(/admin/). 값은 Vercel 환경 변수에만 넣고 저장소에는 넣지 않는다.
+    # 앞의 네 개 중 하나라도 비면 관리자 기능 전체가 닫힌다(기본 비밀번호 없음).
+    DATABASE_URL: str = ""           # Neon Postgres 주소(Vercel 에서 DB 를 연결하면 자동으로 들어옴)
+    ADMIN_EMAIL: str = ""            # 대표 관리자 로그인 이메일
+    ADMIN_PASSWORD: str = ""         # 대표 관리자 비밀번호
+    SESSION_SECRET: str = ""         # 로그인 표 서명용 임의의 긴 글자열
+    DEPLOY_HOOK_URL: str = ""        # 글을 공개·수정하면 부르는 Vercel 배포 훅(없으면 자동 반영 안 됨)
+    BLOB_READ_WRITE_TOKEN: str = ""  # 사진 저장소(Vercel Blob). 없으면 사진 올리기만 꺼짐
+
 
 @lru_cache
 def get_settings() -> Settings:

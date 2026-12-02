@@ -1,0 +1,205 @@
+"""관리자 페이지의 저장 층.
+
+PgStore 는 Postgres(Neon)에 저장하고, MemoryStore 는 같은 행동을 메모리로 흉내 낸다(시험·내 PC 용).
+판단(무엇을 허용할지)은 라우터가 하고, 여기는 넣고 꺼내기만 한다.
+
+글 dict 의 열쇠: slug, title, description, body_md, status('draft'|'published'), published, updated('YYYY-MM-DD' 또는 None),
+sort_order, cta_label, cta_url, ever_published, saved_at(ISO 시각).
+"""
+import re
+import ssl
+from datetime import date, datetime, timezone
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+from fastapi import Depends, HTTPException
+
+from app.config import Settings, get_settings
+
+SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+GUIDE_FIELDS = ("slug", "title", "description", "body_md", "status", "published", "updated",
+                "sort_order", "cta_label", "cta_url", "ever_published")
+GUIDE_DEFAULTS = {"title": "", "description": "", "body_md": "", "status": "draft", "published": None, "updated": None,
+                  "sort_order": 99, "cta_label": "", "cta_url": "", "ever_published": False}
+SCHEMA_FILE = Path(__file__).with_name("schema.sql")
+
+
+class SlugTaken(Exception):
+    """같은 주소(slug)의 글이 이미 있다."""
+
+
+class NotFound(Exception):
+    """그 주소의 글이 없다."""
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class MemoryStore:
+    def __init__(self):
+        self.guides: dict[str, dict] = {}
+        self.failures: list[tuple[str, datetime]] = []
+        self.settings: dict[str, str] = {}
+        self.admins: dict[str, dict] = {}
+        self.visits: dict[str, dict] = {}
+
+    # --- 안내 글
+    def list_guides(self) -> list[dict]:
+        return sorted((dict(g) for g in self.guides.values()), key=lambda g: g["saved_at"], reverse=True)
+
+    def get_guide(self, slug: str) -> dict:
+        if slug not in self.guides:
+            raise NotFound(slug)
+        return dict(self.guides[slug])
+
+    def create_guide(self, data: dict) -> dict:
+        if data["slug"] in self.guides:
+            raise SlugTaken(data["slug"])
+        g = {**GUIDE_DEFAULTS, **{k: data[k] for k in GUIDE_FIELDS if k in data}, "saved_at": _now_iso()}
+        self.guides[g["slug"]] = g
+        return dict(g)
+
+    def update_guide(self, slug: str, data: dict) -> dict:
+        if slug not in self.guides:
+            raise NotFound(slug)
+        new_slug = data.get("slug", slug)
+        if new_slug != slug and new_slug in self.guides:
+            raise SlugTaken(new_slug)
+        g = self.guides.pop(slug)
+        g.update({k: data[k] for k in GUIDE_FIELDS if k in data})
+        g["saved_at"] = _now_iso()
+        self.guides[g["slug"]] = g
+        return dict(g)
+
+    def delete_guide(self, slug: str) -> None:
+        if slug not in self.guides:
+            raise NotFound(slug)
+        del self.guides[slug]
+
+    # --- 로그인 실패 기록
+    def count_failures(self, ip: str, since: datetime) -> int:
+        return sum(1 for i, at in self.failures if i == ip and at >= since)
+
+    def add_failure(self, ip: str, at: datetime) -> None:
+        self.failures.append((ip, at))
+
+    # --- 설정 값(처음 넣기 끝남 표시, 마지막 배포 요청 시각 등)
+    def get_setting(self, key: str) -> str | None:
+        return self.settings.get(key)
+
+    def set_setting(self, key: str, value: str) -> None:
+        self.settings[key] = value
+
+
+def _connect(database_url: str):
+    """요청마다 새로 연결한다(Vercel 함수는 연결을 오래 들고 있을 수 없다)."""
+    import pg8000.native
+    u = urlparse(database_url)
+    return pg8000.native.Connection(
+        user=unquote(u.username or ""), password=unquote(u.password or ""), host=u.hostname, port=u.port or 5432,
+        database=u.path.lstrip("/"), ssl_context=None if u.hostname in ("localhost", "127.0.0.1") else ssl.create_default_context(),
+        timeout=15,
+    )
+
+
+def schema_statements() -> list[str]:
+    lines = [ln for ln in SCHEMA_FILE.read_text(encoding="utf-8").splitlines() if not ln.strip().startswith("--")]
+    return [s.strip() for s in "\n".join(lines).split(";") if s.strip()]
+
+
+class PgStore:
+    _ready: set[str] = set()   # 이 프로세스에서 표를 이미 확인한 DB
+
+    def __init__(self, database_url: str, connect=_connect):
+        self.url = database_url
+        self._connect = connect
+
+    def _run(self, sql: str, **params) -> list[dict]:
+        conn = self._connect(self.url)
+        try:
+            if self.url not in PgStore._ready:
+                for stmt in schema_statements():
+                    conn.run(stmt)
+                PgStore._ready.add(self.url)
+            rows = conn.run(sql, **params)
+            names = [c["name"] for c in (conn.columns or [])]
+            return [dict(zip(names, r)) for r in (rows or [])]
+        finally:
+            conn.close()
+
+    @staticmethod
+    def _guide(row: dict) -> dict:
+        g = dict(row)
+        for k in ("published", "updated"):
+            g[k] = g[k].isoformat() if isinstance(g.get(k), date) else g.get(k)
+        if isinstance(g.get("saved_at"), datetime):
+            g["saved_at"] = g["saved_at"].astimezone(timezone.utc).isoformat(timespec="seconds")
+        g.pop("created_at", None)
+        return g
+
+    # --- 안내 글
+    def list_guides(self) -> list[dict]:
+        return [self._guide(r) for r in self._run("SELECT * FROM guides ORDER BY saved_at DESC")]
+
+    def get_guide(self, slug: str) -> dict:
+        rows = self._run("SELECT * FROM guides WHERE slug = :slug", slug=slug)
+        if not rows:
+            raise NotFound(slug)
+        return self._guide(rows[0])
+
+    def create_guide(self, data: dict) -> dict:
+        g = {**GUIDE_DEFAULTS, **{k: data[k] for k in GUIDE_FIELDS if k in data}}
+        cols = ", ".join(GUIDE_FIELDS)
+        vals = ", ".join(f":{k}" for k in GUIDE_FIELDS)
+        rows = self._run(f"INSERT INTO guides ({cols}) VALUES ({vals}) ON CONFLICT (slug) DO NOTHING RETURNING *", **_dates(g))
+        if not rows:
+            raise SlugTaken(g["slug"])
+        return self._guide(rows[0])
+
+    def update_guide(self, slug: str, data: dict) -> dict:
+        changes = {k: data[k] for k in GUIDE_FIELDS if k in data}
+        new_slug = changes.get("slug", slug)
+        if new_slug != slug and self._run("SELECT 1 FROM guides WHERE slug = :slug", slug=new_slug):
+            raise SlugTaken(new_slug)
+        sets = ", ".join(f"{k} = :{k}" for k in changes) + (", " if changes else "") + "saved_at = now()"
+        rows = self._run(f"UPDATE guides SET {sets} WHERE slug = :old_slug RETURNING *", old_slug=slug, **_dates(changes))
+        if not rows:
+            raise NotFound(slug)
+        return self._guide(rows[0])
+
+    def delete_guide(self, slug: str) -> None:
+        if not self._run("DELETE FROM guides WHERE slug = :slug RETURNING slug", slug=slug):
+            raise NotFound(slug)
+
+    # --- 로그인 실패 기록
+    def count_failures(self, ip: str, since: datetime) -> int:
+        return self._run("SELECT count(*) AS n FROM login_attempts WHERE ip = :ip AND at >= :since", ip=ip, since=since)[0]["n"]
+
+    def add_failure(self, ip: str, at: datetime) -> None:
+        self._run("INSERT INTO login_attempts (ip, at) VALUES (:ip, :at)", ip=ip, at=at)
+        self._run("DELETE FROM login_attempts WHERE at < now() - interval '1 day'")
+
+    # --- 설정 값
+    def get_setting(self, key: str) -> str | None:
+        rows = self._run("SELECT value FROM settings WHERE key = :key", key=key)
+        return rows[0]["value"] if rows else None
+
+    def set_setting(self, key: str, value: str) -> None:
+        self._run("INSERT INTO settings (key, value) VALUES (:key, :value) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+                  key=key, value=value)
+
+
+def _dates(d: dict) -> dict:
+    """'YYYY-MM-DD' 글자열을 date 로(DB 의 date 열에 넣기 위해)."""
+    out = dict(d)
+    for k in ("published", "updated"):
+        if isinstance(out.get(k), str):
+            out[k] = date.fromisoformat(out[k])
+    return out
+
+
+def get_store(settings: Settings = Depends(get_settings)):
+    if not settings.DATABASE_URL:
+        raise HTTPException(503, "저장소(DB)가 연결되지 않았습니다.")
+    return PgStore(settings.DATABASE_URL)
