@@ -124,7 +124,7 @@ export default function Footer({ onSearch, onArea, statusApi }) {
         <div className="foot-hero">
           <div className="foot-brand">
             <Logo />
-            <p>50세 이상을 위한 무료 재취업 정보. 배우고, 취득하고, 다시 일하기까지 한 화면에서.</p>
+            <p>50세 이상을 위한 무료 재취업 정보.</p>
           </div>
           <button type="button" className="pill-btn dark lg" onClick={onSearch}>내 조건으로 찾기 <Arrow size={20} /></button>
         </div>
@@ -199,7 +199,7 @@ export default function Footer({ onSearch, onArea, statusApi }) {
               <li>
                 <a className="fi" href={`mailto:${OPERATOR.email}`}>
                   <span className="fi-icon"><Icon name="mail" size={16} /></span>
-                  <span className="fi-text"><span className="fi-title fi-copy">{OPERATOR.email}</span><span className="fi-sub">문의 메일 · 누르면 메일 쓰기</span></span>
+                  <span className="fi-text"><span className="fi-title fi-copy">{OPERATOR.email}</span><span className="fi-sub">문의 메일</span></span>
                 </a>
               </li>
             </ul>
@@ -209,7 +209,7 @@ export default function Footer({ onSearch, onArea, statusApi }) {
         <div className="foot-bottom">
           <p>© 2026 50+ 재취업 길잡이</p>
           <p>이름·연락처 같은 개인정보를 모으거나 저장하지 않습니다.</p>
-          <p>자료 출처: 한국산업인력공단, 고용24, 한국노인인력개발원 공공데이터(OPEN-API). 최신 내용은 각 기관에서 확인하세요.</p>
+          <p>자료 출처: 한국산업인력공단, 고용24, 한국노인인력개발원 공공데이터. 최신 내용은 각 기관에서 확인하세요.</p>
           <p className="foot-links"><a href="/about/">소개</a> · <a href="/contact/">문의</a> · <a href="/privacy/">개인정보처리방침</a></p>
         </div>
       </div>

@@ -163,3 +163,56 @@ html { overflow-x: clip; }
   .nav-menu-btn { padding-inline: 8px; }
   .nav .btn-x.sm { padding-inline: 9px; }
 }
+
+/* ---------- 휴대폰 배치(2026-12-02): 옆으로 미는 카드 줄을 없애고 위에서 아래로 한 줄씩 ----------
+   옆으로 넘기는 카드 줄은 둘째 카드가 잘려 보여 '화면이 깨졌다'로 읽혔다. 900px 아래에서는 다섯 카드를
+   세로 목록으로 세운다: 왼쪽에 이름, 오른쪽에 숫자, 아래에 한 줄 설명. 옆으로 미는 영역이 하나도 없다. */
+@media (max-width: 900px) {
+  .tiles-wrap { overflow: visible; margin-top: 32px; }
+  .tiles { grid-template-columns: minmax(0, 1fr); width: auto; gap: 10px; padding-inline: 16px; align-items: stretch; }
+  .tile {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 6px;
+    height: auto; min-height: 0; padding: 14px 16px; border-radius: var(--r); border-bottom: 1px solid var(--hair);
+    animation: none;
+  }
+  .tile:hover { transform: none; }
+  .tile-light { box-shadow: var(--shadow); }
+  .tile-light::before { display: none; }
+  .tile-top { grid-column: 1; min-width: 0; }
+  .tile-icon { width: 34px; height: 34px; }
+  .tile-label { font-size: 16px; line-height: 1.35; }
+  .tile-num { grid-column: 2; grid-row: 1; margin-top: 0; font-size: 28px; white-space: nowrap; text-align: right; }
+  .tile-num.is-text { font-size: 24px; }
+  .tile-sub { grid-column: 1 / -1; font-size: 15px; }
+  .tile-chip { display: none; }
+  .tiles-swipe { display: none; }
+  .tiles-cap { padding-top: 12px; }
+
+  /* 장식(기울어진 원)은 좁은 화면에서 화면 밖으로 나가므로 뺀다 */
+  .band-curve { display: none; }
+}
+
+/* 결과 카드: 글자가 커져도 카드가 화면 폭을 넘지 않게(칸의 최소 폭을 0으로) */
+@media (max-width: 860px) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .card { min-width: 0; overflow-wrap: anywhere; }
+  .card dl > * { min-width: 0; }
+}
+
+/* ---------- 다듬기(2026-12-02) ---------- */
+/* 마지막 줄에 한두 글자만 남지 않게: 제목과 짧은 안내문은 줄 길이를 고르게, 긴 글은 끝줄을 보기 좋게 */
+h1, h2, h3, .hero-sub, .finder-intro p, .apply-intro p, .tiles-cap { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+/* PC 첫 화면의 데이터 카드: 화면 밖으로 삐져나가 양끝 카드의 숫자가 잘리던 것을 화면 안으로 */
+@media (min-width: 901px) {
+  .tiles { width: min(1320px, 100% - 48px); }
+  /* 높이를 고정하지 않는다: 폭이 좁아져 글이 두세 줄이 되어도 잘리지 않게 */
+  .tile { height: auto; min-height: max(200px, calc(var(--h) * 3.4px)); }
+}
+/* 태블릿: 세로 목록을 두 줄로 */
+@media (min-width: 641px) and (max-width: 900px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* '본문으로 건너뛰기' 링크: 글자가 커져도 화면 위로 비치지 않게 자기 높이만큼 올려 숨긴다 */
+.skip { top: 0; transform: translateY(-120%); }
+.skip:focus { top: 12px; transform: none; }

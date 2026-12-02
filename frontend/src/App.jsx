@@ -12,9 +12,9 @@ const APPLY = [
     title: "국비 교육 신청",
     steps: ["내일배움카드가 없으면 먼저 발급 신청", "카드가 나오면 과정을 골라 수강 신청"],
     links: [
-      { site: "내일배움카드 발급 신청", icon: "work24", note: "고용24 · 발급 안내와 신청",
+      { site: "내일배움카드 발급 신청", icon: "work24", note: "고용24",
         url: "https://www.work24.go.kr/hr/h/a/1100/selectIssuGudn.do" },
-      { site: "훈련 과정 찾기·신청", icon: "work24", note: "고용24 · 지역·분야로 찾아 신청",
+      { site: "훈련 과정 찾기·신청", icon: "work24", note: "고용24",
         url: "https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do" },
     ],
     phone: ["1350", "고용노동부 고객상담센터"],
@@ -23,11 +23,11 @@ const APPLY = [
     title: "자격증 시험 접수",
     steps: ["Q-Net에 로그인하고 원서접수 신청", "종목·시험장을 고르고 응시료 결제"],
     links: [
-      { site: "원서접수 신청", icon: "qnet", note: "Q-Net · 로그인 후 접수",
+      { site: "원서접수 신청", icon: "qnet", note: "Q-Net · 로그인 필요",
         url: "https://www.q-net.or.kr/rcv202.do?id=rcv20210&gSite=Q&gId=" },
-      { site: "이번 달 시험 일정", icon: "qnet", note: "Q-Net · 월간 시험일정",
+      { site: "이번 달 시험 일정", icon: "qnet", note: "Q-Net",
         url: "https://www.q-net.or.kr/crf021.do?id=crf02103&gSite=Q&gId=&CST_ID=CRF_Stns_06" },
-      { site: "요양보호사 시험", icon: "kuksiwon", note: "국시원 · 첫 화면으로 이동",
+      { site: "요양보호사 시험", icon: "kuksiwon", note: "국시원",
         url: "https://www.kuksiwon.or.kr/index.do" },
     ],
     phone: ["1644-8000", "한국산업인력공단 고객센터"],
@@ -37,7 +37,7 @@ const APPLY = [
     title: "폴리텍 중장년 과정 지원",
     steps: ["가까운 캠퍼스의 모집 안내에서 학과·접수 날짜 확인", "원서접수 → 면접 → 합격 발표"],
     links: [
-      { site: "중장년특화과정 안내", icon: "kopo", note: "폴리텍 · 대상·혜택과 전국 캠퍼스",
+      { site: "중장년특화과정 안내", icon: "kopo", note: "한국폴리텍대학",
         url: "https://www.kopo.ac.kr/content.do?menu=8771" },
       { site: "캠퍼스별 모집요강", icon: "kopo", note: "폴리텍 입시포털",
         url: "https://ipsi.kopo.ac.kr/poly/m_118/content.do" },
@@ -48,9 +48,9 @@ const APPLY = [
     title: "새일센터 상담·교육 (여성)",
     steps: ["가까운 새일센터에 전화하거나 찾아가 상담", "상담·면접을 거쳐 직업교육·인턴에 참여"],
     links: [
-      { site: "가까운 새일센터 찾기", icon: "saeil", note: "새일센터 · 전국 159곳 연락처",
+      { site: "가까운 새일센터 찾기", icon: "saeil", note: "전국 159곳",
         url: "https://saeil.mogef.go.kr/hom/info/search.do" },
-      { site: "직업교육훈련 신청", icon: "saeil", note: "새일센터 · 지역·직종으로 찾기",
+      { site: "직업교육훈련 신청", icon: "saeil", note: "새일센터",
         url: "https://saeil.mogef.go.kr/hom/edu/edulist.do" },
     ],
     phone: ["1544-1199", "여성새로일하기센터"],
@@ -105,17 +105,17 @@ const TABS = [
 const STEPS = [
   {
     tab: "trainings", step: "배우고", title: "내일배움카드로 들을 수 있는 과정부터",
-    text: "3개월 안에 시작하는 국비 과정을 만족도와 개강일 순서로 보여 줍니다. 훈련비와 장소, 기간을 한 장에서 비교하세요.",
+    text: "3개월 안에 시작하는 국비 과정을 훈련비·장소·기간과 함께 보여 줍니다.",
     ui: { head: "대구 · 국비 교육 31개", rows: [["book", "한식조리기능사 실기 (단기속성반)", "11월 16일 개강"], ["won", "훈련비 554,800원", "만족도 99점"], ["pin", "대구 달서구", "3주 · 주중"]] },
   },
   {
     tab: "exams", step: "취득하고", title: "고른 분야의 관련 자격증과 다음 시험",
-    text: "고른 분야에서 많이 응시하는 자격증을 보고, 누르면 다음 접수일까지 남은 날, 응시료, 가까운 상설 시험장이 바로 나옵니다.",
+    text: "많이 응시하는 자격증과 다음 접수일, 응시료, 가까운 시험장을 보여 줍니다.",
     ui: { head: "대구 · 조리·제과제빵 관련 자격증", rows: [["cert", "한식조리기능사", "전국 11,001명 응시"], ["cal", "실기 원서접수", "마감까지 2일"], ["won", "응시료", "필기 14,500 · 실기 26,900원"]] },
   },
   {
     tab: "jobs", step: "다시 일하기", title: "지금 접수 중인 중장년 공고와 현장면접",
-    text: "50세 이상 우대 공고를 위로 올려 보여 주고, 고용센터 현장면접 날짜와 장소, 알바 사이트 검색까지 한 번에 엽니다.",
+    text: "50세 이상 우대 공고와 고용센터 현장면접 일정을 보여 줍니다.",
     ui: { head: "부산 · 경비·청소 17건", rows: [["work", "병원건물 청소원 · 연산역", "50세 이상 우대"], ["work", "더샵신문그리니티 미화원", "마감까지 5일"], ["work", "서면아이파크 커뮤니티 미화원", "마감까지 19일"]] },
   },
 ];
@@ -278,7 +278,7 @@ export default function App() {
           <div className="wrap hero-copy">
             <h1 className="hero-title">배우고, 취득하고, 다시 일하기</h1>
             <p className="hero-sub">
-              사는 곳과 관심 분야만 고르면 국비 교육 과정, 자격증 시험 일정, 지금 접수 중인 중장년 채용공고를 한 화면에서 볼 수 있습니다.
+              사는 곳과 관심 분야를 고르면 국비 교육, 자격증 시험, 중장년 채용공고를 한 화면에서 봅니다.
             </p>
             <div className="hero-cta">
               <button type="button" className="btn-x dark lg" onClick={toSearch}>내 조건으로 찾기</button>
@@ -289,7 +289,7 @@ export default function App() {
           <p className="wrap tiles-swipe" aria-hidden="true">옆으로 밀면 카드가 더 있어요 <Arrow size={16} /></p>
           <p className="wrap tiles-cap">
             {hlLoading ? "전국 숫자를 모으는 중입니다…" : hl ? (
-              <>전국 기준 · {agoText(hl.updated_at)} 갱신 · 50·60대 순위는 한국산업인력공단 「2026 국가기술자격 수험자 기초현황」. 카드를 누르면 그 내용부터 열립니다.</>
+              <>전국 기준 · {agoText(hl.updated_at)} 갱신 · 순위 출처: 한국산업인력공단</>
             ) : "전국 숫자를 불러오지 못했습니다. 아래에서 내 조건으로 찾아보세요."}
           </p>
         </section>
@@ -297,9 +297,8 @@ export default function App() {
         <section className="finder" id="search" ref={searchRef} aria-labelledby="finder-title">
           <div className="wrap finder-in">
             <div className="finder-intro">
-              <p className="kicker">2단계면 끝</p>
               <h2 id="finder-title">내 조건으로 찾기</h2>
-              <p>사는 곳과 관심 분야를 고르고 먼저 볼 것(자격증 시험·국비 교육)을 누르세요. 회원가입도, 개인정보 입력도 없습니다.</p>
+              <p>사는 곳과 관심 분야를 고르세요. 회원가입은 없습니다.</p>
             </div>
             <form className="board" onSubmit={search}>
               <div className="field">
@@ -347,7 +346,7 @@ export default function App() {
                       : <>{label} 보기 <Arrow size={20} /></>}
                   </button>
                 ))}
-                <span className="board-goal">누른 내용부터 열려요. 결과에서 다른 탭으로 바꿀 수 있어요.</span>
+                <span className="board-goal">결과에서 다른 탭으로 바꿀 수 있어요.</span>
               </div>
               {error && <p className="alert" role="alert">{error}</p>}
             </form>
@@ -400,9 +399,8 @@ export default function App() {
         <section className="apply" id="apply" aria-labelledby="apply-title">
           <div className="wrap apply-in">
             <div className="apply-intro">
-              <p className="kicker">바로 신청하기</p>
               <h2 id="apply-title">교육 신청·시험 접수 바로 가기</h2>
-              <p>공식 사이트의 신청 화면으로 바로 연결해요. 새 창으로 열립니다.</p>
+              <p>공식 사이트가 새 창으로 열립니다.</p>
             </div>
             <div className="apply-grid">
               {APPLY.map((g) => (
