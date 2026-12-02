@@ -40,17 +40,17 @@ def login(body: LoginIn, request: Request, response: Response,
         raise HTTPException(429, f"여러 번 틀려서 잠겼습니다. {LOCK_MINUTES}분 뒤에 다시 해 주세요.")
     email = auth.norm_email(body.email)
     if auth.same(email, auth.norm_email(settings.ADMIN_EMAIL)):
-        role, ok = "owner", auth.same(body.password, settings.ADMIN_PASSWORD)
+        role, ok, stamp = "owner", auth.same(body.password, settings.ADMIN_PASSWORD), settings.ADMIN_PASSWORD
     else:
         # 없는 계정이어도 같은 계산을 해서, 걸린 시간으로 계정이 있는지 짐작하지 못하게 한다
         account = store.get_admin(email)
         role, ok = "editor", auth.verify_password(body.password, account["password_hash"] if account else auth.DUMMY_HASH)
         ok = ok and account is not None
+        stamp = account["password_hash"] if account else ""
     if not ok:
         store.add_failure(ip, at)
         raise HTTPException(401, "이메일이나 비밀번호가 맞지 않습니다.")
-    response.set_cookie(auth.COOKIE, auth.make_token(email, settings.SESSION_SECRET, at), max_age=auth.SESSION_HOURS * 3600,
-                        httponly=True, secure=True, samesite="strict", path="/api/admin")
+    auth.set_session_cookie(response, email, settings, stamp)
     return {"email": email, "role": role}
 
 
@@ -105,7 +105,8 @@ def clean_guide(body: GuideIn) -> dict:
         problems.append("제목은 200자까지입니다.")
     if len(g["description"]) > 300:
         problems.append("설명은 300자까지입니다.")
-    if g["cta_url"] and not (g["cta_url"].startswith("/") or g["cta_url"].startswith("https://")):
+    # "//다른사이트" 는 / 로 시작하지만 바깥 주소라서 따로 막는다
+    if g["cta_url"] and (g["cta_url"].startswith("//") or not g["cta_url"].startswith(("/", "https://"))):
         problems.append("끝 단추 주소는 / 또는 https:// 로 시작해야 합니다.")
     if g["status"] == "published":
         if not g["body_md"].strip():
@@ -126,9 +127,12 @@ async def request_deploy(store, settings: Settings) -> str:
             r = await client.post(settings.DEPLOY_HOOK_URL)
         if not 200 <= r.status_code < 300:
             return "failed"
-    except httpx.HTTPError:
+    except Exception:       # 주소가 잘못 적힌 경우(httpx.InvalidURL)까지 포함. 글은 이미 저장됐으므로 오류로 만들지 않는다
         return "failed"
-    store.set_setting("last_deploy_request", auth.now().isoformat(timespec="seconds"))
+    try:
+        store.set_setting("last_deploy_request", auth.now().isoformat(timespec="seconds"))
+    except Exception:       # 시각을 적지 못해도 요청은 이미 갔다
+        pass
     return "requested"
 
 
@@ -268,14 +272,18 @@ def remove_admin(email: str, _: dict = Depends(auth.require_owner), store=Depend
 
 
 @router.post("/password", dependencies=[Depends(check_origin)])
-def change_password(body: PasswordIn, who: dict = Depends(auth.require_admin), store=Depends(get_store)):
+def change_password(body: PasswordIn, response: Response, who: dict = Depends(auth.require_admin), store=Depends(get_store),
+                    settings: Settings = Depends(auth.require_configured)):
     if who["role"] == "owner":
         raise HTTPException(409, "대표 비밀번호는 Vercel 환경 변수(ADMIN_PASSWORD)에서 바꿉니다.")
     account = store.get_admin(who["email"])
     if not account or not auth.verify_password(body.current, account["password_hash"]):
         raise HTTPException(401, "지금 비밀번호가 맞지 않습니다.")
     check_new_password(body.new)
-    store.set_admin_password(who["email"], auth.hash_password(body.new))
+    new_hash = auth.hash_password(body.new)
+    store.set_admin_password(who["email"], new_hash)
+    # 비밀번호가 바뀌면 전에 받은 표는 모두 무효가 된다. 바꾼 본인은 새 표를 받아 계속 쓴다.
+    auth.set_session_cookie(response, who["email"], settings, new_hash)
     return {"ok": True}
 
 

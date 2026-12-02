@@ -121,8 +121,15 @@ class MemoryStore:
 
 
     # --- 방문 기록(한 줄 = 페이지 한 번 열기). row 의 열쇠: id, day, at, visitor, path, ref_host, keyword, seconds
-    def add_visit(self, row: dict) -> None:
+    def add_visit(self, row: dict, max_per_visitor: int | None = None, max_per_day: int | None = None) -> bool:
+        """한도를 넘지 않았으면 넣고 True. 넘었으면 넣지 않고 False."""
+        today = [v for v in self.visits.values() if v["day"] == row["day"]]
+        if max_per_day is not None and len(today) >= max_per_day:
+            return False
+        if max_per_visitor is not None and sum(v["visitor"] == row["visitor"] for v in today) >= max_per_visitor:
+            return False
         self.visits[row["id"]] = dict(row)
+        return True
 
     def set_visit_seconds(self, visit_id: str, seconds: int) -> None:
         if visit_id in self.visits:
@@ -263,10 +270,20 @@ class PgStore:
 
 
     # --- 방문 기록
-    def add_visit(self, row: dict) -> None:
-        self._run("INSERT INTO visits (id, day, at, visitor, path, ref_host, keyword, seconds) "
-                  "VALUES (:id, :day, :at, :visitor, :path, :ref_host, :keyword, :seconds)",
-                  **{**row, "day": date.fromisoformat(row["day"]), "at": datetime.fromisoformat(row["at"])})
+    def add_visit(self, row: dict, max_per_visitor: int | None = None, max_per_day: int | None = None) -> bool:
+        """한도를 넘지 않았으면 넣고 True. 넘었으면 넣지 않고 False. (세는 것과 넣는 것을 한 문장으로)"""
+        big = 2_000_000_000
+        added = self._run(
+            "INSERT INTO visits (id, day, at, visitor, path, ref_host, keyword, seconds) "
+            "SELECT CAST(:id AS text), CAST(:day AS date), CAST(:at AS timestamptz), CAST(:visitor AS text), CAST(:path AS text), "
+            "       CAST(:ref_host AS text), CAST(:keyword AS text), CAST(:seconds AS integer) "
+            "WHERE (SELECT count(*) FROM visits WHERE day = CAST(:day AS date)) < CAST(:max_day AS integer) "
+            "  AND (SELECT count(*) FROM visits WHERE day = CAST(:day AS date) AND visitor = CAST(:visitor AS text)) < CAST(:max_visitor AS integer) "
+            "RETURNING id",
+            **{**row, "day": date.fromisoformat(row["day"]), "at": datetime.fromisoformat(row["at"]),
+               "max_day": max_per_day if max_per_day is not None else big,
+               "max_visitor": max_per_visitor if max_per_visitor is not None else big})
+        return bool(added)
 
     def set_visit_seconds(self, visit_id: str, seconds: int) -> None:
         self._run("UPDATE visits SET seconds = :seconds WHERE id = :id", id=visit_id, seconds=seconds)

@@ -1,7 +1,7 @@
 // 관리자 화면. 로그인 → 글 목록 / 글 쓰기·고치기 / 방문 통계·현황 / 관리자.
 // 화면 전환은 상태(view)로만 한다(주소가 바뀌지 않는다).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { marked } from "marked";
+import { renderMarkdown } from "../shared/markdown.js";
 import * as api from "./api.js";
 
 const DRAFT_KEY = "jm_admin_draft";
@@ -12,8 +12,8 @@ const DEPLOY_NOTE = {
   no_hook: { tone: "warn", text: "저장했습니다. 다만 배포 훅이 없어 사이트에 자동으로 반영되지 않습니다(현황 화면 참고)." },
   not_needed: { tone: "ok", text: "저장했습니다." },
 };
-// 빌드 스크립트(scripts/build-guides.mjs)의 md() 와 같은 처리: 따옴표·% 로 끝나는 굵은 글씨도 굵게
-const preview = (text) => marked.parse((text || "").replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>"), { gfm: true });
+// 공개 페이지를 만드는 빌드 스크립트와 같은 함수(본문의 HTML 은 실행되지 않고 글자로 보인다)
+const preview = renderMarkdown;
 
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "없음");
 const fmtStay = (s) => (!s ? "–" : s < 60 ? `${s}초` : `${Math.floor(s / 60)}분 ${s % 60 ? `${s % 60}초` : ""}`.trim());

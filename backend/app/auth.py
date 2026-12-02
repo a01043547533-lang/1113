@@ -2,6 +2,9 @@
 
 표의 꼴: <이메일(base64)>.<만료 시각(초)>.<서명(HMAC-SHA256)>
 서버에 로그인 상태를 저장하지 않으므로(Vercel 함수는 기억이 없다) 서명으로만 진짜인지 가린다.
+
+서명 열쇠에는 SESSION_SECRET 과 함께 그 계정의 비밀번호(대표) 또는 비밀번호 값(일반 관리자)을 섞는다.
+그래서 비밀번호를 바꾸면 전에 받은 표가 모두 무효가 된다(표를 도둑맞았을 때 비밀번호만 바꾸면 된다).
 """
 import base64
 import hashlib
@@ -41,13 +44,39 @@ def read_token(token: str, secret: str, now: datetime) -> str | None:
     """표가 진짜이고 만료 전이면 이메일을, 아니면 None 을 돌려준다."""
     try:
         payload, exp, sig = (token or "").split(".")
-        if not secret or not hmac.compare_digest(sig, _sign(payload, exp, secret)):
+        if not secret or not hmac.compare_digest(sig.encode(), _sign(payload, exp, secret).encode()):
             return None
         if int(exp) < now.timestamp():
             return None
         return base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)).decode()
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeError):
         return None
+
+
+def peek_email(token: str) -> str | None:
+    """서명을 확인하기 전에, 표가 누구 것이라고 적혀 있는지만 읽는다(그 계정의 열쇠로 서명을 확인하려고)."""
+    try:
+        payload = (token or "").split(".")[0]
+        return base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)).decode() or None
+    except (ValueError, UnicodeError):
+        return None
+
+
+def account_for(email: str, settings, store) -> tuple[str, str] | None:
+    """그 이메일의 (역할, 서명에 섞을 값). 없는 계정이면 None."""
+    if same(email, norm_email(settings.ADMIN_EMAIL)):
+        return "owner", settings.ADMIN_PASSWORD
+    account = store.get_admin(email)
+    return ("editor", account["password_hash"]) if account else None
+
+
+def signing_key(settings, stamp: str) -> str:
+    return f"{settings.SESSION_SECRET}|{stamp}"
+
+
+def set_session_cookie(response, email: str, settings, stamp: str) -> None:
+    response.set_cookie(COOKIE, make_token(email, signing_key(settings, stamp), now()), max_age=SESSION_HOURS * 3600,
+                        httponly=True, secure=True, samesite="strict", path="/api/admin")
 
 
 def check_token(token: str, secret: str, now: datetime) -> bool:
@@ -89,14 +118,18 @@ def require_configured(settings: Settings = Depends(get_settings)) -> Settings:
 
 
 def require_admin(request: Request, settings: Settings = Depends(require_configured), store=Depends(get_store)) -> dict:
-    email = read_token(request.cookies.get(COOKIE, ""), settings.SESSION_SECRET, now())
+    denied = HTTPException(401, "로그인이 필요합니다.")
+    token = request.cookies.get(COOKIE, "")
+    email = peek_email(token)
     if email is None:
-        raise HTTPException(401, "로그인이 필요합니다.")
-    if same(email, norm_email(settings.ADMIN_EMAIL)):
-        return {"email": email, "role": "owner"}
-    if store.get_admin(email):          # 뺀 관리자는 표가 남아 있어도 바로 막힌다
-        return {"email": email, "role": "editor"}
-    raise HTTPException(401, "로그인이 필요합니다.")
+        raise denied
+    account = account_for(email, settings, store)       # 뺀 관리자는 표가 남아 있어도 바로 막힌다
+    if account is None:
+        raise denied
+    role, stamp = account
+    if read_token(token, signing_key(settings, stamp), now()) != email:
+        raise denied
+    return {"email": email, "role": role}
 
 
 def require_owner(who: dict = Depends(require_admin)) -> dict:

@@ -104,6 +104,35 @@ test("개인정보처리방침이 방문 통계 방식을 알린다", async () =
   for (const word of ["방문 통계", "180일", "쿠키를 쓰지 않"]) assert.ok(html.includes(word), word);
 });
 
+test("글 본문의 HTML·스크립트·위험한 주소는 공개 페이지와 RSS 에서 실행되지 않는다", async () => {
+  const body = [
+    "앞 문단 <img src=x onerror=\"alert(1)\"> 뒤",
+    "<script>alert(2)</script>",
+    "<div onclick=\"alert(3)\">블록</div>",
+    "[눌러 보세요](javascript:alert(4)) 와 [바깥](//evil.example/x)",
+    "![그림](javascript:alert(5))",
+    "[정상 링크](https://www.work24.go.kr/) · [안쪽 링크](/#search) · ![정상 사진](https://store.example/a.png)",
+    "| 가 | 나 |\n|---|---|\n| 1 | 2 |",
+  ].join("\n\n");
+  const out = await built([guide({ body })]);
+  for (const file of ["guide/sample-guide/index.html", "rss.xml"]) {
+    const html = read(out, file);
+    const article = file.endsWith(".xml") ? html : html.slice(html.indexOf('<div class="g-body">'), html.indexOf("</article>"));
+    for (const bad of ["<img src=x", "<script>alert", "<div onclick", "javascript:", 'href="//evil']) assert.ok(!article.includes(bad), `${file}: ${bad}`);
+    assert.ok(article.includes("&lt;script&gt;"), `${file}: 스크립트는 글자로 보여야 한다`);
+    assert.ok(article.includes('href="https://www.work24.go.kr/"'), file);
+    assert.ok(article.includes('src="https://store.example/a.png"'), file);
+    assert.ok(article.includes("<table>"), file);
+  }
+  assert.ok(read(out, "guide/sample-guide/index.html").includes('<a target="_blank" rel="noopener" href="https://www.work24.go.kr/"'));
+});
+
+test("관리자 미리보기와 공개 페이지가 같은 변환 함수를 쓴다", () => {
+  const front = path.resolve(import.meta.dirname, "..");
+  assert.ok(fs.readFileSync(path.join(front, "src", "admin", "Admin.jsx"), "utf8").includes('from "../shared/markdown.js"'));
+  assert.ok(fs.readFileSync(path.join(front, "scripts", "build-guides.mjs"), "utf8").includes('from "../src/shared/markdown.js"'));
+});
+
 test("AI 에이전트용 llms.txt 에 사이트 설명과 글·필수 페이지의 전체 주소가 있다", async () => {
   const out = await built();
   const txt = read(out, "llms.txt");

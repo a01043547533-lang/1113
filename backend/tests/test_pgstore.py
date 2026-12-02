@@ -111,6 +111,17 @@ def test_visits(store):
     assert [r["id"] for r in store.visits_since(today - timedelta(days=365))] == ["v-new"]
 
 
+def test_visit_caps(store):
+    today = date(2026, 12, 2)
+    assert store.add_visit(visit("a-1", today, visitor="aaa"), max_per_visitor=2, max_per_day=3) is True
+    assert store.add_visit(visit("a-2", today, visitor="aaa"), max_per_visitor=2, max_per_day=3) is True
+    assert store.add_visit(visit("a-3", today, visitor="aaa"), max_per_visitor=2, max_per_day=3) is False
+    assert store.add_visit(visit("b-1", today, visitor="bbb"), max_per_visitor=2, max_per_day=3) is True
+    assert store.add_visit(visit("c-1", today, visitor="ccc"), max_per_visitor=2, max_per_day=3) is False
+    assert store.add_visit(visit("c-2", today - timedelta(days=1), visitor="ccc"), max_per_visitor=2, max_per_day=3) is True
+    assert sorted(r["id"] for r in store.visits_since(today - timedelta(days=1))) == ["a-1", "a-2", "b-1", "c-2"]
+
+
 def test_summarize_accepts_rows_from_the_database(store):
     from app import visits
     today = date(2026, 12, 2)

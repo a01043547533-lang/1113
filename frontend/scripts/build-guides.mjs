@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { marked } from "marked";
+import { renderMarkdown } from "../src/shared/markdown.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const GUIDES_DIR = path.join(ROOT, "content", "guides");
@@ -58,18 +58,8 @@ export function loadGuidesFromFiles(dir = GUIDES_DIR) {
   }));
 }
 
-// 바깥 링크는 새 창, 표는 휴대폰에서 옆으로 밀어 볼 수 있게 감싼다
-const renderer = new marked.Renderer();
-const baseLink = renderer.link.bind(renderer);
-renderer.link = (href, title, text) => {
-  const html = baseLink(href, title, text);
-  return /^https?:\/\//.test(href) ? html.replace("<a ", '<a target="_blank" rel="noopener" ') : html;
-};
-const baseTable = renderer.table.bind(renderer);
-renderer.table = (header, body) => `<div class="table-wrap">${baseTable(header, body)}</div>`;
-marked.use({ renderer, gfm: true });
-// marked 는 굵은 글씨가 따옴표·괄호·% 로 끝나고 바로 한글이 붙으면(**“…”**입니다) 별표를 그대로 내보낸다. 그래서 굵은 글씨는 먼저 바꿔 둔다.
-export const md = (text) => marked.parse(text.replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>"));
+// 본문 변환(HTML 은 실행하지 않고 글자로, 위험한 주소는 링크로 만들지 않음)은 관리자 미리보기와 같은 함수를 쓴다
+export const md = renderMarkdown;
 
 function page(site, { title, description, urlPath, body, jsonld, type = "article" }) {
   return `<!doctype html>

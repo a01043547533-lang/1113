@@ -17,7 +17,10 @@ NOTHING = {"id": None}
 async def read_json(request: Request) -> dict:
     """본문을 JSON 으로 읽는다. sendBeacon 은 text/plain 으로 보내므로 Content-Type 을 따지지 않는다."""
     try:
-        data = json.loads(await request.body() or b"null")
+        raw = await request.body()
+        if len(raw) > visits.MAX_BODY:
+            return {}
+        data = json.loads(raw or b"null")
     except ValueError:
         return {}
     return data if isinstance(data, dict) else {}
@@ -28,7 +31,8 @@ async def hit(request: Request, settings: Settings = Depends(get_settings), stor
     data = await read_json(request)
     ua = request.headers.get("user-agent", "")
     path = visits.clean_path(data.get("path"))
-    if store is None or path is None or visits.is_bot(ua):
+    # 비밀 값이 없으면 방문자 구분 값을 안전하게 만들 수 없으므로 아예 기록하지 않는다
+    if store is None or not settings.SESSION_SECRET or path is None or visits.is_bot(ua):
         return NOTHING
     now = datetime.now(timezone.utc)
     day = now.astimezone(visits.KST).date()
@@ -41,10 +45,10 @@ async def hit(request: Request, settings: Settings = Depends(get_settings), stor
         "path": path, "ref_host": ref_host, "keyword": keyword, "seconds": 0,
     }
     try:
-        store.add_visit(row)
+        added = store.add_visit(row, max_per_visitor=visits.MAX_PER_VISITOR, max_per_day=visits.MAX_PER_DAY)
     except Exception:
         return NOTHING
-    return {"id": row["id"]}
+    return {"id": row["id"]} if added else NOTHING
 
 
 @router.post("/hit/leave", status_code=204)

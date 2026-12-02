@@ -17,8 +17,13 @@ KEEP_DAYS = 180                # 이보다 오래된 기록은 지운다
 PERIODS = (7, 30, 90)
 DIRECT = "직접 방문"            # 이전 주소가 없을 때(주소 입력, 즐겨찾기, 메신저 앱 등)
 RECENT_LIMIT = 50
+# 누가 일부러 기록을 쏟아부어도 DB 가 차지 않게 하는 하루 한도(넘으면 조용히 기록하지 않는다)
+MAX_PER_VISITOR = 200          # 한 방문자가 하루에 남길 수 있는 줄 수
+MAX_PER_DAY = 5000             # 사이트 전체가 하루에 남길 수 있는 줄 수
+MAX_BODY = 2048                # /api/hit 요청 본문 크기(바이트)
 
 ALLOWED_PATH = re.compile(r"^/($|guide/([a-z0-9-]+/)?$|(privacy|about|contact)/$)")
+NO_SLASH = re.compile(r"^/(guide(/[a-z0-9-]+)?|privacy|about|contact)$")
 BOT_RE = re.compile(r"bot|crawl|spider|preview|headless", re.I)
 KEYWORD_PARAMS = ("query", "q", "wd")
 
@@ -33,9 +38,11 @@ def is_bot(ua: str) -> bool:
 
 def clean_path(path) -> str | None:
     """사이트에 실제로 있는 주소 꼴만 받는다(아무 글자열이나 쌓이지 않게)."""
-    if isinstance(path, str) and len(path) <= 120 and ALLOWED_PATH.match(path):
-        return path
-    return None
+    if not isinstance(path, str) or len(path) > 120:
+        return None
+    if NO_SLASH.match(path):          # /guide/글주소 처럼 끝 빗금 없이 열어도 같은 페이지로 센다
+        path += "/"
+    return path if ALLOWED_PATH.match(path) else None
 
 
 def bare_host(host: str) -> str:
