@@ -78,6 +78,32 @@ test("글 파일을 읽으면 주소·제목·순서가 채워진다", () => {
   assert.equal(g.body.trim(), "본문");
 });
 
+test("모든 공개 페이지가 방문 기록 스크립트(/hit.js)를 싣는다", async () => {
+  const out = await built();
+  for (const p of ["guide/index.html", "guide/sample-guide/index.html", "privacy/index.html", "about/index.html", "contact/index.html"]) {
+    assert.ok(read(out, p).includes('<script src="/hit.js" defer></script>'), p);
+  }
+});
+
+test("첫 화면은 방문 기록 스크립트를 싣고 관리자 화면은 싣지 않는다", () => {
+  const front = path.resolve(import.meta.dirname, "..");
+  assert.ok(fs.readFileSync(path.join(front, "index.html"), "utf8").includes('<script src="/hit.js" defer></script>'));
+  const adminHtml = path.join(front, "admin", "index.html");
+  if (fs.existsSync(adminHtml)) assert.ok(!fs.readFileSync(adminHtml, "utf8").includes("hit.js"));
+});
+
+test("방문 기록 스크립트는 쿠키·저장소를 쓰지 않는다", () => {
+  const js = fs.readFileSync(path.resolve(import.meta.dirname, "..", "public", "hit.js"), "utf8");
+  const code = js.split("\n").filter((line) => !line.trim().startsWith("//")).join("\n");
+  for (const word of ["document.cookie", "localStorage", "sessionStorage", "indexedDB"]) assert.ok(!code.includes(word), word);
+  assert.ok(code.includes("/api/hit") && code.includes("/api/hit/leave"));
+});
+
+test("개인정보처리방침이 방문 통계 방식을 알린다", async () => {
+  const html = read(await built(), "privacy/index.html");
+  for (const word of ["방문 통계", "180일", "쿠키를 쓰지 않"]) assert.ok(html.includes(word), word);
+});
+
 test("AI 에이전트용 llms.txt 에 사이트 설명과 글·필수 페이지의 전체 주소가 있다", async () => {
   const out = await built();
   const txt = read(out, "llms.txt");

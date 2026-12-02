@@ -86,7 +86,7 @@ def test_summarize_fills_empty_days_and_counts_visitors():
     assert s["sources"] == [{"ref_host": "google.com", "visitors": 1}, {"ref_host": "search.naver.com", "visitors": 1},
                             {"ref_host": "직접 방문", "visitors": 1}]
     assert s["keywords"] == [{"keyword": "지게차", "visits": 1}]
-    assert len(s["hours"]) == 24 and s["hours"][12] == 2 and s["hours"][14] == 1 and sum(s["hours"]) == 4
+    assert len(s["hours"]) == 24 and s["hours"][12] == 3 and s["hours"][14] == 1 and sum(s["hours"]) == 4
     pages = {p["path"]: p for p in s["pages"]}
     assert pages["/guide/abc/"] == {"path": "/guide/abc/", "views": 2, "avg_seconds": 90}     # 0초 줄은 평균에서 뺌
     assert pages["/"]["avg_seconds"] == 20

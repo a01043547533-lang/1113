@@ -90,6 +90,7 @@ function page(site, { title, description, urlPath, body, jsonld, type = "article
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="/guide/guide.css" />
 <link rel="alternate" type="application/rss+xml" title="${NAME} 안내 글" href="${site}/rss.xml" />
+<script src="/hit.js" defer></script>
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>\n` : ""}</head>
 <body>
 <header class="g-nav">

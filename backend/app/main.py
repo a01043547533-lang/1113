@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routers import admin, hub
+from app.routers import admin, hit, hub
 
 
 
@@ -42,6 +42,7 @@ app.add_middleware(
 
 app.include_router(hub.router)
 app.include_router(admin.router)
+app.include_router(hit.router)
 
 
 @app.middleware("http")

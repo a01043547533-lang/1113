@@ -12,7 +12,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends
 
 from app.config import Settings, get_settings
 
@@ -118,6 +118,21 @@ class MemoryStore:
         if email not in self.admins:
             raise NotFound(email)
         del self.admins[email]
+
+
+    # --- 방문 기록(한 줄 = 페이지 한 번 열기). row 의 열쇠: id, day, at, visitor, path, ref_host, keyword, seconds
+    def add_visit(self, row: dict) -> None:
+        self.visits[row["id"]] = dict(row)
+
+    def set_visit_seconds(self, visit_id: str, seconds: int) -> None:
+        if visit_id in self.visits:
+            self.visits[visit_id]["seconds"] = seconds
+
+    def visits_since(self, day: date) -> list[dict]:
+        return [dict(v) for v in self.visits.values() if v["day"] >= day.isoformat()]
+
+    def purge_visits(self, before: date) -> None:
+        self.visits = {k: v for k, v in self.visits.items() if v["day"] >= before.isoformat()}
 
 
 def _connect(database_url: str):
@@ -247,6 +262,23 @@ class PgStore:
             raise NotFound(email)
 
 
+    # --- 방문 기록
+    def add_visit(self, row: dict) -> None:
+        self._run("INSERT INTO visits (id, day, at, visitor, path, ref_host, keyword, seconds) "
+                  "VALUES (:id, :day, :at, :visitor, :path, :ref_host, :keyword, :seconds)",
+                  **{**row, "day": date.fromisoformat(row["day"]), "at": datetime.fromisoformat(row["at"])})
+
+    def set_visit_seconds(self, visit_id: str, seconds: int) -> None:
+        self._run("UPDATE visits SET seconds = :seconds WHERE id = :id", id=visit_id, seconds=seconds)
+
+    def visits_since(self, day: date) -> list[dict]:
+        rows = self._run("SELECT * FROM visits WHERE day >= :day ORDER BY at", day=day)
+        return [{**r, "day": r["day"].isoformat(), "at": r["at"].astimezone(timezone.utc).isoformat(timespec="seconds")} for r in rows]
+
+    def purge_visits(self, before: date) -> None:
+        self._run("DELETE FROM visits WHERE day < :day", day=before)
+
+
 def _dates(d: dict) -> dict:
     """'YYYY-MM-DD' 글자열을 date 로(DB 의 date 열에 넣기 위해)."""
     out = dict(d)
@@ -257,6 +289,6 @@ def _dates(d: dict) -> dict:
 
 
 def get_store(settings: Settings = Depends(get_settings)):
-    if not settings.DATABASE_URL:
-        raise HTTPException(503, "저장소(DB)가 연결되지 않았습니다.")
-    return PgStore(settings.DATABASE_URL)
+    """DB 가 연결되지 않았으면 None. 관리자 주소는 auth.require_configured 가 먼저 503 으로 막고,
+    방문 기록(/api/hit)은 None 이면 조용히 넘어간다."""
+    return PgStore(settings.DATABASE_URL) if settings.DATABASE_URL else None

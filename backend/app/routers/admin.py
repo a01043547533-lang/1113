@@ -9,7 +9,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
 
-from app import auth
+from app import auth, visits
 from app.config import Settings
 from app.store import SLUG_RE, AdminExists, NotFound, SlugTaken, get_store
 
@@ -274,3 +274,14 @@ def change_password(body: PasswordIn, who: dict = Depends(auth.require_admin), s
     check_new_password(body.new)
     store.set_admin_password(who["email"], auth.hash_password(body.new))
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- 방문 통계
+
+@router.get("/stats")
+def stats(days: int = 30, _: dict = Depends(auth.require_admin), store=Depends(get_store)):
+    if days not in visits.PERIODS:
+        raise HTTPException(422, "기간은 7일, 30일, 90일 가운데 하나여야 합니다.")
+    today = datetime.now(KST).date()
+    store.purge_visits(today - timedelta(days=visits.KEEP_DAYS))
+    return visits.summarize(store.visits_since(today - timedelta(days=days - 1)), today, days)
