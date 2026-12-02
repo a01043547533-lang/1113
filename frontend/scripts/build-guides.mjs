@@ -163,7 +163,7 @@ export async function build({ outDir, site = DEFAULT_SITE, guides, pagesDir = PA
     write(path.join(outDir, "guide", "index.html"), page(site, {
       title: `안내 글 | ${NAME}`, type: "website", urlPath: "/guide/",
       description: "50세 이상 재취업에 필요한 자격증·국비 교육·취업 지원 기관 정보를 공공 데이터로 분석하고 정리한 글입니다.",
-      body: `<section class="g-list"><h1>안내 글</h1><p class="g-lead">공공 데이터를 직접 모아 분석하고, 공식 누리집에서 확인한 내용만 씁니다. 글마다 출처와 확인한 날짜를 적어 둡니다. 새 글은 <a href="/rss.xml">RSS</a>로 받아 볼 수 있습니다.</p><ul>${list}</ul></section>`,
+      body: `<section class="g-list"><h1>안내 글</h1><p class="g-lead">공공 데이터를 직접 모아 분석하고, 공식 누리집에서 확인한 내용만 씁니다. 글마다 출처와 확인한 날짜를 적어 둡니다.</p><ul>${list}</ul></section>`,
     }));
   }
 
@@ -188,6 +188,14 @@ ${md(body)}
 </article>`,
     }));
   }
+
+  // 없는 주소로 들어온 방문자에게 보여 줄 화면. 이 파일이 없으면 호스팅의 영어 오류 글자만 나온다.
+  // 검색에는 잡히지 않게 하고(noindex), 정해진 주소(canonical)는 두지 않는다.
+  write(path.join(outDir, "404.html"), page(site, {
+    title: `페이지를 찾을 수 없습니다 | ${NAME}`, description: "주소가 바뀌었거나 없는 페이지입니다.", urlPath: "/", type: "website",
+    body: `<section class="g-list"><h1>페이지를 찾을 수 없습니다</h1><p class="g-lead">주소가 바뀌었거나 없는 페이지입니다. 아래에서 다시 찾아보세요.</p>
+<ul><li><a href="/"><strong>처음 화면</strong><span>사는 곳과 관심 분야로 교육·자격증·채용공고 찾기</span></a></li>${guides.length ? `<li><a href="/guide/"><strong>안내 글</strong><span>자격증·국비 교육·재취업 정보 글 모음</span></a></li>` : ""}</ul></section>`,
+  }).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />'));
 
   const urls = ["/", ...(guides.length ? ["/guide/", ...guides.map((g) => `/guide/${g.meta.slug}/`)] : []), ...pageUrls];
   // 이름으로 적힌 로봇은 '*' 묶음을 읽지 않으므로, 막는 줄(/api/, /admin/)을 두 묶음 모두에 적는다

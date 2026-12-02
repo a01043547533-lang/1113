@@ -147,3 +147,20 @@ test("글마다 에이전트가 읽기 쉬운 마크다운 사본이 있다", as
   assert.ok(mdText.includes("첫 문단입니다."));
   assert.ok(mdText.includes(`${SITE}/guide/sample-guide/`));
 });
+
+test("방문자가 누를 수 있는 링크에 기계용 파일(rss·sitemap·llms·md)이나 관리자·API 주소가 없다", async () => {
+  const out = await built();
+  for (const p of ["guide/index.html", "guide/sample-guide/index.html", "privacy/index.html", "about/index.html", "contact/index.html", "404.html"]) {
+    const links = [...read(out, p).matchAll(/<a\s[^>]*href="([^"]*)"/g)].map((m) => m[1]);
+    assert.ok(links.length > 0, p);
+    for (const href of links) assert.doesNotMatch(href, /\.(xml|txt|md|json)(\?|#|$)|\/admin|\/api\//, `${p} → ${href}`);
+  }
+});
+
+test("없는 주소용 안내 화면(404.html)이 있고, 검색에 잡히지 않으며 처음 화면으로 가는 길이 있다", async () => {
+  const html = read(await built(), "404.html");
+  assert.ok(html.includes('<meta name="robots" content="noindex" />'));
+  assert.ok(!html.includes('rel="canonical"'));
+  assert.ok(html.includes("찾을 수 없습니다"));
+  assert.ok(html.includes('href="/"') && html.includes('href="/guide/"'));
+});
