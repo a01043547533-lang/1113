@@ -29,7 +29,11 @@ class SlugTaken(Exception):
 
 
 class NotFound(Exception):
-    """그 주소의 글이 없다."""
+    """그 주소의 글(또는 그 이메일의 관리자)이 없다."""
+
+
+class AdminExists(Exception):
+    """같은 이메일의 관리자가 이미 있다."""
 
 
 def _now_iso() -> str:
@@ -90,6 +94,30 @@ class MemoryStore:
 
     def set_setting(self, key: str, value: str) -> None:
         self.settings[key] = value
+
+
+    # --- 일반 관리자(대표는 환경 변수에 있고 여기에 없다)
+    def list_admins(self) -> list[dict]:
+        return sorted((dict(a) for a in self.admins.values()), key=lambda a: a["email"])
+
+    def get_admin(self, email: str) -> dict | None:
+        a = self.admins.get(email)
+        return dict(a) if a else None
+
+    def add_admin(self, email: str, password_hash: str) -> None:
+        if email in self.admins:
+            raise AdminExists(email)
+        self.admins[email] = {"email": email, "password_hash": password_hash, "created_at": _now_iso()}
+
+    def set_admin_password(self, email: str, password_hash: str) -> None:
+        if email not in self.admins:
+            raise NotFound(email)
+        self.admins[email]["password_hash"] = password_hash
+
+    def remove_admin(self, email: str) -> None:
+        if email not in self.admins:
+            raise NotFound(email)
+        del self.admins[email]
 
 
 def _connect(database_url: str):
@@ -188,6 +216,35 @@ class PgStore:
     def set_setting(self, key: str, value: str) -> None:
         self._run("INSERT INTO settings (key, value) VALUES (:key, :value) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
                   key=key, value=value)
+
+
+    # --- 일반 관리자
+    @staticmethod
+    def _admin(row: dict) -> dict:
+        a = dict(row)
+        if isinstance(a.get("created_at"), datetime):
+            a["created_at"] = a["created_at"].astimezone(timezone.utc).isoformat(timespec="seconds")
+        return a
+
+    def list_admins(self) -> list[dict]:
+        return [self._admin(r) for r in self._run("SELECT * FROM admins ORDER BY email")]
+
+    def get_admin(self, email: str) -> dict | None:
+        rows = self._run("SELECT * FROM admins WHERE email = :email", email=email)
+        return self._admin(rows[0]) if rows else None
+
+    def add_admin(self, email: str, password_hash: str) -> None:
+        if not self._run("INSERT INTO admins (email, password_hash) VALUES (:email, :hash) ON CONFLICT (email) DO NOTHING RETURNING email",
+                         email=email, hash=password_hash):
+            raise AdminExists(email)
+
+    def set_admin_password(self, email: str, password_hash: str) -> None:
+        if not self._run("UPDATE admins SET password_hash = :hash WHERE email = :email RETURNING email", email=email, hash=password_hash):
+            raise NotFound(email)
+
+    def remove_admin(self, email: str) -> None:
+        if not self._run("DELETE FROM admins WHERE email = :email RETURNING email", email=email):
+            raise NotFound(email)
 
 
 def _dates(d: dict) -> dict:

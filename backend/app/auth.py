@@ -6,6 +6,7 @@
 import base64
 import hashlib
 import hmac
+import secrets
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, HTTPException, Request
@@ -58,6 +59,28 @@ def same(a: str, b: str) -> bool:
     return hmac.compare_digest(a.encode(), b.encode())
 
 
+def hash_password(password: str) -> str:
+    """비밀번호를 한 방향으로 바꾼 값(scrypt). 원문은 어디에도 저장하지 않는다. 꼴: scrypt$<소금>$<값>"""
+    salt = secrets.token_bytes(16)
+    digest = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1, dklen=32)
+    return f"scrypt${salt.hex()}${digest.hex()}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    try:
+        kind, salt, digest = stored.split("$")
+        if kind != "scrypt":
+            return False
+        got = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=2**14, r=8, p=1, dklen=32)
+        return hmac.compare_digest(got, bytes.fromhex(digest))
+    except ValueError:
+        return False
+
+
+# 없는 계정으로 로그인해도 있는 계정과 같은 시간이 걸리게 견주는 값
+DUMMY_HASH = hash_password(secrets.token_hex(8))
+
+
 def require_configured(settings: Settings = Depends(get_settings)) -> Settings:
     """필요한 환경 변수가 하나라도 비면 관리자 기능 전체를 닫는다(기본 비밀번호 없음)."""
     if any(not getattr(settings, k) for k in REQUIRED):
@@ -71,4 +94,12 @@ def require_admin(request: Request, settings: Settings = Depends(require_configu
         raise HTTPException(401, "로그인이 필요합니다.")
     if same(email, norm_email(settings.ADMIN_EMAIL)):
         return {"email": email, "role": "owner"}
+    if store.get_admin(email):          # 뺀 관리자는 표가 남아 있어도 바로 막힌다
+        return {"email": email, "role": "editor"}
     raise HTTPException(401, "로그인이 필요합니다.")
+
+
+def require_owner(who: dict = Depends(require_admin)) -> dict:
+    if who["role"] != "owner":
+        raise HTTPException(403, "대표 관리자만 할 수 있습니다.")
+    return who

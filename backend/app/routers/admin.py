@@ -1,4 +1,5 @@
 """관리자 API (/api/admin/*). 로그인(login)을 뺀 모든 주소는 로그인 표가 있어야 한다."""
+import re
 from datetime import datetime, timedelta
 from typing import Literal
 from urllib.parse import urlparse
@@ -10,7 +11,7 @@ from pydantic import BaseModel
 
 from app import auth
 from app.config import Settings
-from app.store import SLUG_RE, NotFound, SlugTaken, get_store
+from app.store import SLUG_RE, AdminExists, NotFound, SlugTaken, get_store
 
 KST = ZoneInfo("Asia/Seoul")
 
@@ -38,14 +39,19 @@ def login(body: LoginIn, request: Request, response: Response,
     if store.count_failures(ip, at - timedelta(minutes=LOCK_MINUTES)) >= MAX_FAILURES:
         raise HTTPException(429, f"여러 번 틀려서 잠겼습니다. {LOCK_MINUTES}분 뒤에 다시 해 주세요.")
     email = auth.norm_email(body.email)
-    # 이메일이 틀려도 비밀번호 비교까지 해서, 걸린 시간으로 이메일이 맞았는지 짐작하지 못하게 한다
-    ok = auth.same(email, auth.norm_email(settings.ADMIN_EMAIL)) & auth.same(body.password, settings.ADMIN_PASSWORD)
+    if auth.same(email, auth.norm_email(settings.ADMIN_EMAIL)):
+        role, ok = "owner", auth.same(body.password, settings.ADMIN_PASSWORD)
+    else:
+        # 없는 계정이어도 같은 계산을 해서, 걸린 시간으로 계정이 있는지 짐작하지 못하게 한다
+        account = store.get_admin(email)
+        role, ok = "editor", auth.verify_password(body.password, account["password_hash"] if account else auth.DUMMY_HASH)
+        ok = ok and account is not None
     if not ok:
         store.add_failure(ip, at)
         raise HTTPException(401, "이메일이나 비밀번호가 맞지 않습니다.")
     response.set_cookie(auth.COOKIE, auth.make_token(email, settings.SESSION_SECRET, at), max_age=auth.SESSION_HOURS * 3600,
                         httponly=True, secure=True, samesite="strict", path="/api/admin")
-    return {"email": email, "role": "owner"}
+    return {"email": email, "role": role}
 
 
 @router.post("/logout")
@@ -205,3 +211,66 @@ def status(_: dict = Depends(auth.require_admin), store=Depends(get_store),
         "deploy_hook": bool(settings.DEPLOY_HOOK_URL),
         "images": bool(settings.BLOB_READ_WRITE_TOKEN),
     }
+
+
+# ---------------------------------------------------------------- 관리자 여러 명
+
+MIN_PASSWORD = 10
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+class AdminIn(BaseModel):
+    email: str
+    password: str
+
+
+class PasswordIn(BaseModel):
+    current: str
+    new: str
+
+
+def check_new_password(password: str) -> None:
+    if len(password) < MIN_PASSWORD:
+        raise HTTPException(422, f"비밀번호는 {MIN_PASSWORD}자 이상이어야 합니다.")
+
+
+@router.get("/admins")
+def list_admins(_: dict = Depends(auth.require_owner), store=Depends(get_store)):
+    return {"items": [{"email": a["email"], "created_at": a["created_at"]} for a in store.list_admins()]}
+
+
+@router.post("/admins", status_code=201, dependencies=[Depends(check_origin)])
+def add_admin(body: AdminIn, _: dict = Depends(auth.require_owner), store=Depends(get_store),
+              settings: Settings = Depends(auth.require_configured)):
+    email = auth.norm_email(body.email)
+    if not EMAIL_RE.match(email) or len(email) > 200:
+        raise HTTPException(422, "이메일 주소를 다시 확인해 주세요.")
+    check_new_password(body.password)
+    if email == auth.norm_email(settings.ADMIN_EMAIL):
+        raise HTTPException(409, "대표 관리자의 이메일입니다.")
+    try:
+        store.add_admin(email, auth.hash_password(body.password))
+    except AdminExists:
+        raise HTTPException(409, "이미 있는 관리자입니다.")
+    return {"email": email}
+
+
+@router.delete("/admins/{email}", dependencies=[Depends(check_origin)])
+def remove_admin(email: str, _: dict = Depends(auth.require_owner), store=Depends(get_store)):
+    try:
+        store.remove_admin(auth.norm_email(email))
+    except NotFound:
+        raise HTTPException(404, "그 관리자가 없습니다.")
+    return {"ok": True}
+
+
+@router.post("/password", dependencies=[Depends(check_origin)])
+def change_password(body: PasswordIn, who: dict = Depends(auth.require_admin), store=Depends(get_store)):
+    if who["role"] == "owner":
+        raise HTTPException(409, "대표 비밀번호는 Vercel 환경 변수(ADMIN_PASSWORD)에서 바꿉니다.")
+    account = store.get_admin(who["email"])
+    if not account or not auth.verify_password(body.current, account["password_hash"]):
+        raise HTTPException(401, "지금 비밀번호가 맞지 않습니다.")
+    check_new_password(body.new)
+    store.set_admin_password(who["email"], auth.hash_password(body.new))
+    return {"ok": True}
