@@ -1,12 +1,18 @@
 """관리자 API (/api/admin/*). 로그인(login)을 뺀 모든 주소는 로그인 표가 있어야 한다."""
-from datetime import timedelta
+from datetime import datetime, timedelta
+from typing import Literal
+from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
 
 from app import auth
 from app.config import Settings
-from app.store import get_store
+from app.store import SLUG_RE, NotFound, SlugTaken, get_store
+
+KST = ZoneInfo("Asia/Seoul")
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -51,3 +57,151 @@ def logout(response: Response):
 @router.get("/me")
 def me(who: dict = Depends(auth.require_admin)):
     return who
+
+
+# ---------------------------------------------------------------- 안내 글
+
+class GuideIn(BaseModel):
+    slug: str
+    title: str = ""
+    description: str = ""
+    body_md: str = ""
+    status: Literal["draft", "published"] = "draft"
+    sort_order: int = 99
+    cta_label: str = ""
+    cta_url: str = ""
+
+
+def today_kst() -> str:
+    return datetime.now(KST).date().isoformat()
+
+
+def check_origin(request: Request) -> None:
+    """다른 사이트에서 몰래 보낸 쓰기 요청을 막는다(브라우저가 붙이는 Origin 이 우리 주소와 다르면 거절)."""
+    origin = request.headers.get("origin")
+    if origin and urlparse(origin).netloc != request.headers.get("host", ""):
+        raise HTTPException(403, "다른 사이트에서 온 요청은 받지 않습니다.")
+
+
+def clean_guide(body: GuideIn) -> dict:
+    """앞뒤 공백을 떼고, 저장해도 되는 글인지 본다. 안 되면 422 와 고칠 점을 알려 준다."""
+    g = {k: (v.strip() if isinstance(v, str) else v) for k, v in body.model_dump().items()}
+    g["body_md"] = body.body_md.strip("\n")
+    problems = []
+    if not (3 <= len(g["slug"]) <= 80 and SLUG_RE.match(g["slug"])):
+        problems.append("주소는 영문 소문자·숫자·붙임표(-)로 3~80자여야 합니다. 예: forklift-license-guide")
+    if not g["title"]:
+        problems.append("제목을 적어 주세요.")
+    if len(g["title"]) > 200:
+        problems.append("제목은 200자까지입니다.")
+    if len(g["description"]) > 300:
+        problems.append("설명은 300자까지입니다.")
+    if g["cta_url"] and not (g["cta_url"].startswith("/") or g["cta_url"].startswith("https://")):
+        problems.append("끝 단추 주소는 / 또는 https:// 로 시작해야 합니다.")
+    if g["status"] == "published":
+        if not g["body_md"].strip():
+            problems.append("공개하려면 본문이 있어야 합니다.")
+        if not g["description"]:
+            problems.append("공개하려면 설명(검색 결과에 보이는 글)이 있어야 합니다.")
+    if problems:
+        raise HTTPException(422, " ".join(problems))
+    return g
+
+
+async def request_deploy(store, settings: Settings) -> str:
+    """Vercel 배포 훅을 불러 사이트를 다시 만들게 한다. 실패해도 예외를 내지 않고 결과만 알려 준다."""
+    if not settings.DEPLOY_HOOK_URL:
+        return "no_hook"
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            r = await client.post(settings.DEPLOY_HOOK_URL)
+        if not 200 <= r.status_code < 300:
+            return "failed"
+    except httpx.HTTPError:
+        return "failed"
+    store.set_setting("last_deploy_request", auth.now().isoformat(timespec="seconds"))
+    return "requested"
+
+
+async def deploy_if(needed: bool, store, settings: Settings) -> str:
+    return await request_deploy(store, settings) if needed else "not_needed"
+
+
+@router.get("/guides")
+def list_guides(_: dict = Depends(auth.require_admin), store=Depends(get_store)):
+    return {"items": [{k: v for k, v in g.items() if k != "body_md"} for g in store.list_guides()]}
+
+
+@router.get("/guides/{slug}")
+def get_guide(slug: str, _: dict = Depends(auth.require_admin), store=Depends(get_store)):
+    try:
+        return store.get_guide(slug)
+    except NotFound:
+        raise HTTPException(404, "그 글이 없습니다.")
+
+
+@router.post("/guides", status_code=201, dependencies=[Depends(check_origin)])
+async def create_guide(body: GuideIn, _: dict = Depends(auth.require_admin), store=Depends(get_store),
+                       settings: Settings = Depends(auth.require_configured)):
+    g = clean_guide(body)
+    if g["status"] == "published":
+        g.update(published=today_kst(), updated=today_kst(), ever_published=True)
+    try:
+        saved = store.create_guide(g)
+    except SlugTaken:
+        raise HTTPException(409, "이미 쓰는 주소입니다. 다른 주소를 적어 주세요.")
+    return {"guide": saved, "deploy": await deploy_if(saved["status"] == "published", store, settings)}
+
+
+@router.put("/guides/{slug}", dependencies=[Depends(check_origin)])
+async def update_guide(slug: str, body: GuideIn, _: dict = Depends(auth.require_admin), store=Depends(get_store),
+                       settings: Settings = Depends(auth.require_configured)):
+    g = clean_guide(body)
+    try:
+        before = store.get_guide(slug)
+    except NotFound:
+        raise HTTPException(404, "그 글이 없습니다.")
+    if g["slug"] != slug and before["ever_published"]:
+        raise HTTPException(409, "한 번 공개한 글은 주소를 바꿀 수 없습니다(검색에 잡힌 주소가 깨집니다).")
+    if g["status"] == "published":
+        g.update(published=before["published"] or today_kst(), updated=today_kst(), ever_published=True)
+    try:
+        saved = store.update_guide(slug, g)
+    except SlugTaken:
+        raise HTTPException(409, "이미 쓰는 주소입니다. 다른 주소를 적어 주세요.")
+    except NotFound:
+        raise HTTPException(404, "그 글이 없습니다.")
+    live = before["status"] == "published" or saved["status"] == "published"
+    return {"guide": saved, "deploy": await deploy_if(live, store, settings)}
+
+
+@router.delete("/guides/{slug}", dependencies=[Depends(check_origin)])
+async def delete_guide(slug: str, _: dict = Depends(auth.require_admin), store=Depends(get_store),
+                       settings: Settings = Depends(auth.require_configured)):
+    try:
+        before = store.get_guide(slug)
+        store.delete_guide(slug)
+    except NotFound:
+        raise HTTPException(404, "그 글이 없습니다.")
+    return {"deploy": await deploy_if(before["status"] == "published", store, settings)}
+
+
+@router.post("/publish", dependencies=[Depends(check_origin)])
+async def publish(_: dict = Depends(auth.require_admin), store=Depends(get_store),
+                  settings: Settings = Depends(auth.require_configured)):
+    return {"deploy": await request_deploy(store, settings)}
+
+
+@router.get("/status")
+def status(_: dict = Depends(auth.require_admin), store=Depends(get_store),
+           settings: Settings = Depends(auth.require_configured)):
+    guides = store.list_guides()
+    return {
+        "guides": {"published": sum(g["status"] == "published" for g in guides),
+                   "draft": sum(g["status"] == "draft" for g in guides)},
+        "last_deploy_request": store.get_setting("last_deploy_request"),
+        # 키 값은 내보내지 않고 있는지 없는지만 알려 준다
+        "keys": {k: bool(getattr(settings, k)) for k in ("WORK24_JOB_KEY", "WORK24_TRAINING_KEY", "DATA_GO_KR_KEY")},
+        "deploy_hook": bool(settings.DEPLOY_HOOK_URL),
+        "images": bool(settings.BLOB_READ_WRITE_TOKEN),
+    }
