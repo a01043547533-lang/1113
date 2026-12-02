@@ -21,6 +21,16 @@ const PAGES_DIR = path.join(ROOT, "content", "pages");
 const DEFAULT_SITE = "https://jobmatch50.biz";
 const NAME = "50+ 재취업 길잡이";
 const OPERATOR = { team: "재취업 길잡이 운영팀", email: "cdhlove2@naver.com" };
+// robots.txt 에 이름으로 적어 허용하는 로봇: 검색엔진과 AI 에이전트(학습용·검색용·사용자 요청용).
+// '*' 로도 이미 허용되지만, 이름을 적어 두면 "이 사이트는 AI 가 읽어도 된다"는 뜻이 분명해진다.
+const NAMED_BOTS = [
+  "Googlebot", "Google-Extended", "bingbot", "Yeti", "Daumoa", "DuckDuckBot", "Applebot", "Applebot-Extended",
+  "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User",
+  "PerplexityBot", "Perplexity-User", "Amazonbot", "meta-externalagent", "CCBot",
+];
+const ROBOTS_RULES = "Allow: /\nDisallow: /api/\nDisallow: /admin/";
+// 검색엔진 소유 확인처럼 robots.txt 에 그대로 덧붙일 줄(예: 다음 웹마스터도구 인증 줄). 없어도 된다.
+const ROBOTS_EXTRA_FILE = path.join(ROOT, "content", "robots-extra.txt");
 // 필수 페이지: 바닥글과 sitemap 에 이 순서로 들어간다
 const PAGES = [["privacy", "개인정보처리방침"], ["about", "소개"], ["contact", "문의"]];
 
@@ -180,7 +190,10 @@ ${md(body)}
   }
 
   const urls = ["/", ...(guides.length ? ["/guide/", ...guides.map((g) => `/guide/${g.meta.slug}/`)] : []), ...pageUrls];
-  fs.writeFileSync(path.join(outDir, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\n\nSitemap: ${site}/sitemap.xml\n`);
+  // 이름으로 적힌 로봇은 '*' 묶음을 읽지 않으므로, 막는 줄(/api/, /admin/)을 두 묶음 모두에 적는다
+  const extra = fs.existsSync(ROBOTS_EXTRA_FILE) ? fs.readFileSync(ROBOTS_EXTRA_FILE, "utf8").trim() : "";
+  fs.writeFileSync(path.join(outDir, "robots.txt"),
+    `User-agent: *\n${ROBOTS_RULES}\n\n${NAMED_BOTS.map((b) => `User-agent: ${b}`).join("\n")}\n${ROBOTS_RULES}\n\nSitemap: ${site}/sitemap.xml\n${extra ? `\n${extra}\n` : ""}`);
   fs.writeFileSync(path.join(outDir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${site}${u}</loc>${lastmod[u] ? `<lastmod>${lastmod[u]}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
 
   // AI 에이전트(챗GPT·클로드·퍼플렉시티 등)가 사이트를 빨리 파악하도록: 사이트 요약(llms.txt)과 글의 마크다운 사본
@@ -244,5 +257,5 @@ ${items}
   </head>`));
     }
   }
-  return { guides: guides.length, pages: pageUrls.length };
+  return { guides: guides.length, pages: pageUrls.length, urls: urls.map((u) => `${site}${u}`) };
 }
