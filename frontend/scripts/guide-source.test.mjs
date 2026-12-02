@@ -26,7 +26,7 @@ async function insert(db, slug, over = {}) {
 async function seededDb() {
   const db = new PGlite();
   for (const sql of schemaStatements()) await db.query(sql);
-  await db.query("INSERT INTO settings (key, value) VALUES ('seeded', 'x')");
+  await db.query("INSERT INTO settings (key, value) VALUES ('seeded', 'x'), ('seeded:from-file', 'x')");
   return db;
 }
 
@@ -71,6 +71,34 @@ test("한 번 넣은 뒤에는 글을 모두 내려도 글 파일로 되살아�
   assert.deepEqual(await loadGuides({ db, filesDir: filesDir() }), []);
   await db.query("DELETE FROM guides");
   assert.deepEqual(await loadGuides({ db, filesDir: filesDir() }), []);
+});
+
+test("나중에 더한 글 파일은 다음 빌드에서 한 번 들어간다(먼저 있던 글은 그대로)", async () => {
+  const db = new PGlite();
+  await loadGuides({ db, filesDir: filesDir() });
+  await db.query("UPDATE guides SET title = '관리자가 고친 제목' WHERE slug = 'from-file'");
+  const more = { "from-file": { order: 1, published: "2026-12-01" }, "added-later": { order: 2, published: "2026-12-02" } };
+  const guides = await loadGuides({ db, filesDir: filesDir(more) });
+  assert.deepEqual(guides.map((g) => [g.meta.slug, g.meta.title]), [["from-file", "관리자가 고친 제목"], ["added-later", "added-later 제목"]]);
+});
+
+test("나중에 더한 글 파일도 한 번 들어간 뒤에는 내리거나 지워도 되살아나지 않는다", async () => {
+  const db = new PGlite();
+  const more = { "from-file": { order: 1, published: "2026-12-01" }, "added-later": { order: 2, published: "2026-12-02" } };
+  await loadGuides({ db, filesDir: filesDir() });
+  await loadGuides({ db, filesDir: filesDir(more) });
+  await db.query("DELETE FROM guides WHERE slug = 'added-later'");
+  assert.deepEqual((await loadGuides({ db, filesDir: filesDir(more) })).map((g) => g.meta.slug), ["from-file"]);
+});
+
+test("예전 방식(seeded 표시 하나)으로 넣은 DB 에서도 새 글 파일만 들어가고 있던 글은 덮어쓰지 않는다", async () => {
+  const db = new PGlite();
+  for (const sql of schemaStatements()) await db.query(sql);
+  await db.query("INSERT INTO settings (key, value) VALUES ('seeded', '2026-12-02T08:00:00.000Z')");
+  await insert(db, "from-file", { title: "관리자가 고친 제목", sort_order: 1 });
+  const more = { "from-file": { order: 1, published: "2026-12-01" }, "added-later": { order: 2, published: "2026-12-02" } };
+  const guides = await loadGuides({ db, filesDir: filesDir(more) });
+  assert.deepEqual(guides.map((g) => [g.meta.slug, g.meta.title]), [["from-file", "관리자가 고친 제목"], ["added-later", "added-later 제목"]]);
 });
 
 test("임시 글은 빼고, 목록 순서(작은 수 먼저)와 최신 순으로 돌려준다", async () => {

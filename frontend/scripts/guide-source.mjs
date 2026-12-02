@@ -2,8 +2,9 @@
 //   DB(DATABASE_URL)가 있으면 → 관리자 페이지에서 '공개'한 글
 //   없으면(내 PC 등)        → 글 파일(content/guides/*.md)
 //
-// DB 를 처음 연결한 빌드에서는 글 파일을 DB 에 한 번 넣는다(settings 표의 seeded 표시로 한 번만).
-// 그 뒤로는 관리자 페이지가 글의 주인이라, 글을 모두 내리거나 지워도 글 파일로 되살아나지 않는다.
+// 글 파일은 파일마다 DB 에 딱 한 번 들어간다(settings 표의 'seeded:<주소>' 표시).
+// 그래서 저장소에 글 파일을 새로 더하면 다음 빌드에서 그 글만 들어가고,
+// 한 번 들어간 글은 관리자 페이지가 주인이라 고치거나 내리거나 지워도 글 파일로 덮이거나 되살아나지 않는다.
 // DB 에 닿지 못하면 오류를 내어 빌드를 실패시킨다 → Vercel 은 이전 배포를 그대로 둔다(글이 사라진 채 배포되지 않음).
 import fs from "node:fs";
 import path from "node:path";
@@ -24,17 +25,22 @@ export async function loadGuides({ db, filesDir }) {
 
   for (const sql of schemaStatements()) await db.query(sql);
 
-  const seeded = await db.query("SELECT 1 FROM settings WHERE key = 'seeded'");
-  if (!seeded.rows.length) {
-    for (const g of loadGuidesFromFiles(filesDir)) {
+  const marks = await db.query("SELECT key FROM settings WHERE key LIKE 'seeded:%'");
+  const done = new Set(marks.rows.map((r) => r.key));
+  const fresh = loadGuidesFromFiles(filesDir).filter((g) => !done.has(`seeded:${g.meta.slug}`));
+  if (fresh.length) {
+    const now = new Date().toISOString();
+    for (const g of fresh) {
       await db.query(
         `INSERT INTO guides (slug, title, description, body_md, status, published, updated, sort_order, cta_label, cta_url, ever_published)
          VALUES ($1, $2, $3, $4, 'published', $5, $6, $7, $8, $9, true)
          ON CONFLICT (slug) DO NOTHING`,
         [g.meta.slug, g.meta.title, g.meta.description, g.body.trim(), g.meta.published, g.meta.updated, g.meta.order,
           g.meta.cta_label || "", g.meta.cta_url || ""]);
+      await db.query("INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING", [`seeded:${g.meta.slug}`, now]);
     }
-    await db.query("INSERT INTO settings (key, value) VALUES ('seeded', $1) ON CONFLICT (key) DO NOTHING", [new Date().toISOString()]);
+    // 'seeded' 는 예전 방식(한 번에 모두 넣고 표시 하나)의 표시. 언제 처음 넣었는지 알 수 있게 남겨 둔다.
+    await db.query("INSERT INTO settings (key, value) VALUES ('seeded', $1) ON CONFLICT (key) DO NOTHING", [now]);
   }
 
   // 날짜는 DB 에서 글자열로 바꿔 받는다(자바스크립트 Date 로 받으면 시간대 때문에 하루가 밀릴 수 있다)
