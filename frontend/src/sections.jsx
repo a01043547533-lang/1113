@@ -133,7 +133,8 @@ function CertDetail({ jmcd, sido }) {
         <ul className="mini">
           {(tr.items || []).slice(0, 3).map((t) => (
             <li key={t.id + t.round}>
-              <a href={t.url || "#"} target="_blank" rel="noreferrer">{t.title}</a>
+              {/* 주소가 없는 과정은 링크로 만들지 않는다(눌러도 빈 창만 열린다) */}
+              {t.url ? <a href={t.url} target="_blank" rel="noreferrer">{t.title}</a> : <strong>{t.title}</strong>}
               <p className="sub">{t.institution} · {md(t.start_date)} 개강 · 훈련비 {won(t.total_cost)}</p>
             </li>
           ))}
