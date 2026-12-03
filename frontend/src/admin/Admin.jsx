@@ -18,7 +18,7 @@ const preview = renderMarkdown;
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "없음");
 const fmtStay = (s) => (!s ? "–" : s < 60 ? `${s}초` : `${Math.floor(s / 60)}분 ${s % 60 ? `${s % 60}초` : ""}`.trim());
 const fmtDay = (d) => { const [, m, day] = d.split("-").map(Number); return `${m}월 ${day}일`; };
-const pageName = (p) => (p === "/" ? "첫 화면" : p === "/guide/" ? "안내 글 목록" : p);
+const pageName = (p) => (p === "/" ? "첫 화면" : p === "/guide/" ? "가이드 목록" : p);
 
 export default function Admin() {
   const [who, setWho] = useState(undefined);      // undefined: 확인 중, null: 로그인 안 됨, {email, role}
@@ -179,7 +179,7 @@ function Guides({ run, go, setNotice }) {
   return (
     <section>
       <div className="a-head">
-        <h1>안내 글</h1>
+        <h1>가이드</h1>
         <div className="a-actions">
           <button type="button" className="a-btn" onClick={republish} disabled={busy}>{busy ? "요청하는 중…" : "사이트에 다시 반영"}</button>
           <button type="button" className="a-btn primary" onClick={() => go("edit", "")}>새 글 쓰기</button>

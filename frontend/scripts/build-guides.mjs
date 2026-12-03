@@ -89,14 +89,14 @@ function page(site, { title, description, urlPath, body, jsonld, type = "article
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="/guide/guide.css" />
-<link rel="alternate" type="application/rss+xml" title="${NAME} 안내 글" href="${site}/rss.xml" />
+<link rel="alternate" type="application/rss+xml" title="${NAME} 가이드" href="${site}/rss.xml" />
 <script src="/hit.js" defer></script>
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>\n` : ""}</head>
 <body>
 <header class="g-nav">
   <div class="g-wrap g-nav-in">
     <a class="g-logo" href="/"><span class="g-bars" aria-hidden="true"><i></i><i></i><i></i></span>재취업 길잡이<sup>50+</sup></a>
-    <nav aria-label="주요 메뉴"><a href="/guide/">안내 글</a><a class="g-btn" href="/#search">내 조건으로 찾기</a></nav>
+    <nav aria-label="주요 메뉴"><a href="/guide/">가이드</a><a class="g-btn" href="/#search">내 조건으로 찾기</a></nav>
   </div>
 </header>
 <main class="g-wrap">
@@ -105,7 +105,7 @@ ${body}
 <footer class="g-foot">
   <div class="g-wrap">
     <p><strong>${NAME}</strong> · 50세 이상을 위한 무료 재취업 정보. 회원가입이 없고 이름·연락처 같은 개인정보를 모으지 않습니다.</p>
-    <p>운영: ${OPERATOR.team} · 문의 <a href="mailto:${OPERATOR.email}">${OPERATOR.email}</a> · <a href="/guide/">안내 글 전체</a> · <a href="/">처음 화면</a></p>
+    <p>운영: ${OPERATOR.team} · 문의 <a href="mailto:${OPERATOR.email}">${OPERATOR.email}</a> · <a href="/guide/">가이드 전체</a> · <a href="/">처음 화면</a></p>
     <p>${PAGES.map(([slug, label]) => `<a href="/${slug}/">${label}</a>`).join(" · ")}</p>
   </div>
 </footer>
@@ -121,7 +121,7 @@ function articleHtml(g, all) {
     ? `<aside class="g-cta"><p>이 글의 내용을 내 지역·관심 분야로 바로 확인해 보세요.</p><a class="g-btn lg" href="${esc(meta.cta_url)}">${esc(meta.cta_label || "내 조건으로 찾기")} →</a></aside>`
     : "";
   return `<article class="g-article">
-  <p class="g-crumb"><a href="/guide/">안내 글</a></p>
+  <p class="g-crumb"><a href="/guide/">가이드</a></p>
   <h1>${esc(meta.title)}</h1>
   <p class="g-meta">${OPERATOR.team} · ${meta.updated !== meta.published ? `${ymd(meta.updated)} 고침 (처음 ${ymd(meta.published)})` : `${ymd(meta.published)}`}</p>
   <div class="g-body">
@@ -161,9 +161,9 @@ export async function build({ outDir, site = DEFAULT_SITE, guides, pagesDir = PA
   if (guides.length) {
     const list = guides.map((g) => `<li><a href="/guide/${g.meta.slug}/"><strong>${esc(g.meta.title)}</strong><span>${esc(g.meta.description)}</span><em>${ymd(g.meta.updated)}</em></a></li>`).join("");
     write(path.join(outDir, "guide", "index.html"), page(site, {
-      title: `안내 글 | ${NAME}`, type: "website", urlPath: "/guide/",
+      title: `재취업 가이드 | ${NAME}`, type: "website", urlPath: "/guide/",
       description: "50세 이상 재취업에 필요한 자격증·국비 교육·취업 지원 기관 정보를 공공 데이터로 분석하고 정리한 글입니다.",
-      body: `<section class="g-list"><h1>안내 글</h1><p class="g-lead">공공 데이터를 직접 모아 분석하고, 공식 누리집에서 확인한 내용만 씁니다. 글마다 출처와 확인한 날짜를 적어 둡니다.</p><ul>${list}</ul></section>`,
+      body: `<section class="g-list"><h1>재취업 가이드</h1><p class="g-lead">공공 데이터를 직접 모아 분석하고, 공식 누리집에서 확인한 내용만 씁니다. 글마다 출처와 확인한 날짜를 적어 둡니다.</p><ul>${list}</ul></section>`,
     }));
   }
 
@@ -194,7 +194,7 @@ ${md(body)}
   write(path.join(outDir, "404.html"), page(site, {
     title: `페이지를 찾을 수 없습니다 | ${NAME}`, description: "주소가 바뀌었거나 없는 페이지입니다.", urlPath: "/", type: "website",
     body: `<section class="g-list"><h1>페이지를 찾을 수 없습니다</h1><p class="g-lead">주소가 바뀌었거나 없는 페이지입니다. 아래에서 다시 찾아보세요.</p>
-<ul><li><a href="/"><strong>처음 화면</strong><span>사는 곳과 관심 분야로 교육·자격증·채용공고 찾기</span></a></li>${guides.length ? `<li><a href="/guide/"><strong>안내 글</strong><span>자격증·국비 교육·재취업 정보 글 모음</span></a></li>` : ""}</ul></section>`,
+<ul><li><a href="/"><strong>처음 화면</strong><span>사는 곳과 관심 분야로 교육·자격증·채용공고 찾기</span></a></li>${guides.length ? `<li><a href="/guide/"><strong>가이드</strong><span>자격증·국비 교육·재취업 정보 글 모음</span></a></li>` : ""}</ul></section>`,
   }).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />'));
 
   const urls = ["/", ...(guides.length ? ["/guide/", ...guides.map((g) => `/guide/${g.meta.slug}/`)] : []), ...pageUrls];
@@ -213,11 +213,11 @@ ${md(body)}
 
 > 50세 이상이 다시 일을 시작할 때 필요한 국비 교육, 국가기술자격 시험 일정, 채용 행사·일자리, 지역 지원 기관 정보를 한곳에서 찾는 무료 한국어 사이트입니다. 회원가입이 없습니다. 자료는 한국산업인력공단(큐넷), 고용24, 한국노인인력개발원의 공공 데이터(OPEN-API)에서 받아 옵니다.
 
-- 첫 화면(${site}/)은 지역과 관심 분야를 골라 검색하는 화면이며 자바스크립트로 그려집니다. 글로 된 정보는 아래 안내 글에 있습니다.
-- 안내 글은 공공 데이터를 직접 모아 분석한 글로, 글마다 출처와 확인한 날짜를 적습니다.
+- 첫 화면(${site}/)은 지역과 관심 분야를 골라 검색하는 화면이며 자바스크립트로 그려집니다. 글로 된 정보는 아래 가이드에 있습니다.
+- 가이드는 공공 데이터를 직접 모아 분석한 글로, 글마다 출처와 확인한 날짜를 적습니다.
 - 접수 기간·정원처럼 자주 바뀌는 내용은 해당 기관 누리집에서 다시 확인해야 합니다.
 ${guides.length ? `
-## 안내 글
+## 가이드
 
 ${guides.map((g) => `- [${g.meta.title}](${site}/guide/${g.meta.slug}/index.md): ${g.meta.description}`).join("\n")}
 ` : ""}
@@ -226,7 +226,7 @@ ${guides.map((g) => `- [${g.meta.title}](${site}/guide/${g.meta.slug}/index.md):
 - [소개](${site}/about/): 누가 왜 운영하는지, 자료 출처
 - [문의](${site}/contact/): 틀린 정보 신고와 문의 방법
 - [개인정보처리방침](${site}/privacy/)
-${guides.length ? `- [안내 글 목록](${site}/guide/) · [RSS](${site}/rss.xml) · [사이트맵](${site}/sitemap.xml)\n` : `- [사이트맵](${site}/sitemap.xml)\n`}`);
+${guides.length ? `- [가이드 목록](${site}/guide/) · [RSS](${site}/rss.xml) · [사이트맵](${site}/sitemap.xml)\n` : `- [사이트맵](${site}/sitemap.xml)\n`}`);
 
   if (guides.length) {
     const rfc =(d) => new Date(`${d}T09:00:00+09:00`).toUTCString();
@@ -248,7 +248,7 @@ ${guides.length ? `- [안내 글 목록](${site}/guide/) · [RSS](${site}/rss.xm
     fs.writeFileSync(path.join(outDir, "rss.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
-    <title>${NAME} 안내 글</title>
+    <title>${NAME} 가이드</title>
     <link>${site}/guide/</link>
     <description>50세 이상 재취업에 필요한 자격증·국비 교육·취업 지원 기관 정보를 공공 데이터로 분석하고 정리한 글</description>
     <language>ko</language>
@@ -261,7 +261,7 @@ ${items}
     const indexPath = path.join(outDir, "index.html");
     const index = fs.readFileSync(indexPath, "utf8");
     if (!index.includes("application/rss+xml")) {
-      fs.writeFileSync(indexPath, index.replace("</head>", `  <link rel="alternate" type="application/rss+xml" title="${NAME} 안내 글" href="${site}/rss.xml" />
+      fs.writeFileSync(indexPath, index.replace("</head>", `  <link rel="alternate" type="application/rss+xml" title="${NAME} 가이드" href="${site}/rss.xml" />
   </head>`));
     }
   }
