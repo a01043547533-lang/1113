@@ -8,7 +8,7 @@ sort_order, cta_label, cta_url, ever_published, saved_at(ISO 시각).
 """
 import re
 import ssl
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
@@ -22,6 +22,8 @@ GUIDE_FIELDS = ("slug", "title", "description", "body_md", "status", "published"
 GUIDE_DEFAULTS = {"title": "", "description": "", "body_md": "", "status": "draft", "published": None, "updated": None,
                   "sort_order": 99, "cta_label": "", "cta_url": "", "ever_published": False}
 SCHEMA_FILE = Path(__file__).with_name("schema.sql")
+# 키워드 수집이 새로 받을 때마다 바꾸는 열(상태·글 연결은 건드리지 않는다)
+KEYWORD_NUMBERS = ("avg_monthly_searches", "competition", "bid_low", "bid_high", "score", "seed")
 
 
 class SlugTaken(Exception):
@@ -47,6 +49,8 @@ class MemoryStore:
         self.settings: dict[str, str] = {}
         self.admins: dict[str, dict] = {}
         self.visits: dict[str, dict] = {}
+        self.keywords: dict[tuple[str, str], dict] = {}
+        self.seeds: dict[tuple[str, str], dict] = {}
 
     # --- 안내 글
     def list_guides(self) -> list[dict]:
@@ -140,6 +144,72 @@ class MemoryStore:
 
     def purge_visits(self, before: date) -> None:
         self.visits = {k: v for k, v in self.visits.items() if v["day"] >= before.isoformat()}
+
+    # --- 키워드 대기열(keyword_queue)과 시드(keyword_seeds). 줄의 열쇠는 schema.sql 의 열 이름과 같다.
+    def list_seeds(self, site: str, active_only: bool = False) -> list[dict]:
+        rows = [s for (st, _), s in self.seeds.items() if st == site and (s["active"] or not active_only)]
+        return [{"site": s["site"], "seed": s["seed"], "active": s["active"]} for s in sorted(rows, key=lambda s: s["n"])]
+
+    def add_seeds(self, site: str, seeds: list[str]) -> None:
+        for s in seeds:
+            self.seeds.setdefault((site, s), {"site": site, "seed": s, "active": True, "n": len(self.seeds)})
+
+    def set_seed_active(self, site: str, seed: str, active: bool) -> None:
+        if (site, seed) in self.seeds:
+            self.seeds[(site, seed)]["active"] = active
+
+    def delete_seed(self, site: str, seed: str) -> None:
+        self.seeds.pop((site, seed), None)
+
+    def count_keywords(self, site: str, status: str) -> int:
+        return sum(1 for (st, _), k in self.keywords.items() if st == site and k["status"] == status)
+
+    def list_keywords(self, site: str, status: str | None = None, limit: int = 1000) -> list[dict]:
+        rows = [dict(k) for (st, _), k in self.keywords.items() if st == site and (status is None or k["status"] == status)]
+        return sorted(rows, key=lambda k: (-k["score"], -k["avg_monthly_searches"], k["keyword"]))[:limit]
+
+    def upsert_keywords(self, site: str, rows: list[dict], min_searches: int = 0) -> tuple[int, int]:
+        """없던 키워드는 넣고(검색수가 min_searches 미만이면 '제외'), 있던 키워드는 숫자만 바꾼다. (새로 넣은 수, 바꾼 수)"""
+        new = updated = 0
+        for r in rows:
+            key = (site, r["keyword"])
+            numbers = {k: r[k] for k in KEYWORD_NUMBERS}
+            if key in self.keywords:
+                self.keywords[key].update(numbers, fetched_at=_now_iso())
+                updated += 1
+            else:
+                status = "대기" if r["avg_monthly_searches"] >= min_searches else "제외"
+                self.keywords[key] = {"site": site, "keyword": r["keyword"], **numbers, "status": status, "fetched_at": _now_iso(),
+                                      "post_id": None, "claimed_at": None, "attempts": 0}
+                new += 1
+        return new, updated
+
+    def claim_keyword(self, site: str) -> dict | None:
+        """'대기' 중 점수가 가장 높은 키워드를 '작성중'으로 바꿔 돌려준다. 없으면 None."""
+        rows = self.list_keywords(site, "대기", limit=1)
+        if not rows:
+            return None
+        k = self.keywords[(site, rows[0]["keyword"])]
+        k.update(status="작성중", claimed_at=datetime.now(timezone.utc))
+        return dict(k)
+
+    def set_keyword_status(self, site: str, keyword: str, status: str, post_id: str | None = None, attempts: int | None = None) -> None:
+        k = self.keywords[(site, keyword)]
+        k["status"] = status
+        if post_id is not None:
+            k["post_id"] = post_id
+        if attempts is not None:
+            k["attempts"] = attempts
+
+    def release_stale_claims(self, site: str, minutes: int) -> int:
+        """'작성중'인 채로 minutes 분이 지난 키워드(함수가 중간에 끊긴 경우)를 '대기'로 돌린다."""
+        limit = datetime.now(timezone.utc) - timedelta(minutes=minutes)
+        n = 0
+        for (st, _), k in self.keywords.items():
+            if st == site and k["status"] == "작성중" and k["claimed_at"] and k["claimed_at"] <= limit:
+                k["status"] = "대기"
+                n += 1
+        return n
 
 
 def _connect(database_url: str):
@@ -294,6 +364,76 @@ class PgStore:
 
     def purge_visits(self, before: date) -> None:
         self._run("DELETE FROM visits WHERE day < :day", day=before)
+
+    # --- 키워드 대기열과 시드
+    @staticmethod
+    def _kw(row: dict) -> dict:
+        k = dict(row)
+        k["score"] = float(k["score"])
+        for f in ("fetched_at", "claimed_at"):
+            if isinstance(k.get(f), datetime):
+                k[f] = k[f].astimezone(timezone.utc).isoformat(timespec="seconds")
+        return k
+
+    def list_seeds(self, site: str, active_only: bool = False) -> list[dict]:
+        rows = self._run("SELECT site, seed, active FROM keyword_seeds WHERE site = :site"
+                         + (" AND active" if active_only else "") + " ORDER BY created_at, seed", site=site)
+        return [dict(r) for r in rows]
+
+    def add_seeds(self, site: str, seeds: list[str]) -> None:
+        for s in seeds:
+            self._run("INSERT INTO keyword_seeds (site, seed) VALUES (:site, :seed) ON CONFLICT (site, seed) DO NOTHING", site=site, seed=s)
+
+    def set_seed_active(self, site: str, seed: str, active: bool) -> None:
+        self._run("UPDATE keyword_seeds SET active = :active WHERE site = :site AND seed = :seed", site=site, seed=seed, active=active)
+
+    def delete_seed(self, site: str, seed: str) -> None:
+        self._run("DELETE FROM keyword_seeds WHERE site = :site AND seed = :seed", site=site, seed=seed)
+
+    def count_keywords(self, site: str, status: str) -> int:
+        return self._run("SELECT count(*) AS n FROM keyword_queue WHERE site = :site AND status = :status", site=site, status=status)[0]["n"]
+
+    def list_keywords(self, site: str, status: str | None = None, limit: int = 1000) -> list[dict]:
+        extra = {"status": status} if status else {}
+        rows = self._run("SELECT * FROM keyword_queue WHERE site = :site" + (" AND status = :status" if status else "")
+                         + " ORDER BY score DESC, avg_monthly_searches DESC, keyword LIMIT :limit", site=site, limit=limit, **extra)
+        return [self._kw(r) for r in rows]
+
+    def upsert_keywords(self, site: str, rows: list[dict], min_searches: int = 0) -> tuple[int, int]:
+        new = updated = 0
+        for r in rows:
+            got = self._run(
+                "INSERT INTO keyword_queue (site, keyword, avg_monthly_searches, competition, bid_low, bid_high, score, seed, status) "
+                "VALUES (:site, :keyword, :avg_monthly_searches, :competition, :bid_low, :bid_high, :score, :seed, "
+                "        CASE WHEN CAST(:avg_monthly_searches AS integer) >= CAST(:min AS integer) THEN '대기' ELSE '제외' END) "
+                "ON CONFLICT (site, keyword) DO UPDATE SET avg_monthly_searches = EXCLUDED.avg_monthly_searches, "
+                "  competition = EXCLUDED.competition, bid_low = EXCLUDED.bid_low, bid_high = EXCLUDED.bid_high, "
+                "  score = EXCLUDED.score, seed = EXCLUDED.seed, fetched_at = now() "
+                "RETURNING (xmax = 0) AS inserted",
+                site=site, keyword=r["keyword"], min=min_searches, **{k: r[k] for k in KEYWORD_NUMBERS})
+            if got and got[0]["inserted"]:
+                new += 1
+            else:
+                updated += 1
+        return new, updated
+
+    def claim_keyword(self, site: str) -> dict | None:
+        rows = self._run(
+            "UPDATE keyword_queue SET status = '작성중', claimed_at = now() "
+            "WHERE site = :site AND keyword = (SELECT keyword FROM keyword_queue WHERE site = :site AND status = '대기' "
+            "  ORDER BY score DESC, avg_monthly_searches DESC, keyword LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *", site=site)
+        return self._kw(rows[0]) if rows else None
+
+    def set_keyword_status(self, site: str, keyword: str, status: str, post_id: str | None = None, attempts: int | None = None) -> None:
+        self._run("UPDATE keyword_queue SET status = :status, post_id = COALESCE(CAST(:post_id AS text), post_id), "
+                  "attempts = COALESCE(CAST(:attempts AS integer), attempts) WHERE site = :site AND keyword = :keyword",
+                  site=site, keyword=keyword, status=status, post_id=post_id, attempts=attempts)
+
+    def release_stale_claims(self, site: str, minutes: int) -> int:
+        rows = self._run("UPDATE keyword_queue SET status = '대기' WHERE site = :site AND status = '작성중' "
+                         "AND claimed_at <= now() - make_interval(mins => CAST(:minutes AS integer)) RETURNING keyword",
+                         site=site, minutes=minutes)
+        return len(rows)
 
 
 def _dates(d: dict) -> dict:

@@ -39,7 +39,7 @@ test("표 만드는 문장이 진짜 Postgres 에서 돌고, 두 번 돌려도 �
   const db = new PGlite();
   for (let i = 0; i < 2; i++) for (const sql of schemaStatements()) await db.query(sql);
   const { rows } = await db.query("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1");
-  assert.deepEqual(rows.map((r) => r.table_name), ["admins", "guides", "login_attempts", "settings", "visits"]);
+  assert.deepEqual(rows.map((r) => r.table_name), ["admins", "guides", "keyword_queue", "keyword_seeds", "login_attempts", "settings", "visits"]);
 });
 
 test("처음 연결한 DB 에는 글 파일을 공개 글로 넣고 표시를 남긴다", async () => {

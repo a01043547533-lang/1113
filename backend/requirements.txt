@@ -5,3 +5,4 @@ pydantic-settings>=2.4
 pg8000>=1.31
 vercel-blob>=0.6
 pytest>=8
+anthropic>=2.16,<3

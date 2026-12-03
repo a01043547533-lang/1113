@@ -33,6 +33,19 @@ class Settings(BaseSettings):
     DEPLOY_HOOK_URL: str = ""        # 글을 공개·수정하면 부르는 Vercel 배포 훅(없으면 자동 반영 안 됨)
     BLOB_READ_WRITE_TOKEN: str = ""  # 사진 저장소(Vercel Blob). 없으면 사진 올리기만 꺼짐
 
+    # --- 키워드 수집(Google Ads 키워드 플래너, app/keywords.py)과 자동 글 작성(app/autowrite.py)
+    # Vercel Cron 이 /api/cron/* 를 부를 때 'Authorization: Bearer <CRON_SECRET>' 을 붙인다. 비어 있으면 cron 주소 전체가 닫힌다.
+    CRON_SECRET: str = ""
+    GOOGLE_ADS_CLIENT_ID: str = ""
+    GOOGLE_ADS_CLIENT_SECRET: str = ""
+    GOOGLE_ADS_REFRESH_TOKEN: str = ""
+    GOOGLE_ADS_API_VERSION: str = "v26"      # 2026-12 기준 최신. 구글이 새 버전을 내면 환경 변수만 바꾼다
+    GOOGLE_ADS_CUSTOMER_ID: str = "6824069909"
+    GOOGLE_ADS_LOGIN_CUSTOMER_ID: str = ""   # 관리자(MCC) 계정을 거칠 때만
+    KEYWORD_SITE: str = "jobmatch"           # keyword_queue·keyword_seeds 의 site 값
+    ANTHROPIC_API_KEY: str = ""
+    POST_MODEL: str = "claude-opus-5-5"
+
 
 @lru_cache
 def get_settings() -> Settings:

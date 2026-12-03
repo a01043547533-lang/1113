@@ -10,3 +10,10 @@ dist/
 
 .vercel
 .env*
+
+# 키워드 수집 도구의 인증값·결과 파일 (깃허브에 올리지 않는다)
+google-ads.yaml
+client_secret*.json
+keyword_ideas.csv
+# .env* 는 위에서 막지만, 변수 이름만 적는 예시 파일은 올린다
+!.env.example

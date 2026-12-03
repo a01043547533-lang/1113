@@ -92,6 +92,7 @@ textarea { resize: vertical; line-height: 1.6; }
 .a-step + .a-step::before { content: "→ "; color: var(--ink-3); }
 .a-tag { font-size: 14px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
 .a-tag.published { background: var(--ok-bg); color: var(--ok-ink); }
+.a-tag.review { background: var(--warn-bg); color: var(--warn-ink); }
 .a-tag.draft { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line-2); }
 
 /* 글 쓰기 */

@@ -5,6 +5,9 @@ import { renderMarkdown } from "../shared/markdown.js";
 import * as api from "./api.js";
 
 const DRAFT_KEY = "jm_admin_draft";
+// 글 상태 이름. review 는 자동으로 쓴 글(검토 대기, 공개 안 됨)
+const STATUS_LABEL = { published: "공개", review: "검토 대기", draft: "임시" };
+const MARK = "〔출처 확인 필요〕";
 const EMPTY = { slug: "", title: "", description: "", body_md: "", status: "draft", sort_order: 99, cta_label: "", cta_url: "", ever_published: false };
 const DEPLOY_NOTE = {
   requested: { tone: "ok", text: "저장했습니다. 1~2분 뒤 사이트에 반영됩니다." },
@@ -195,7 +198,7 @@ function Guides({ run, go, setNotice }) {
               {items.map((g) => (
                 <tr key={g.slug}>
                   <td><button type="button" className="a-link a-title" onClick={() => go("edit", g.slug)}>{g.title || "(제목 없음)"}</button><span className="a-sub">/guide/{g.slug}/</span></td>
-                  <td><span className={`a-tag ${g.status}`}>{g.status === "published" ? "공개" : "임시"}</span></td>
+                  <td><span className={`a-tag ${g.status}`}>{STATUS_LABEL[g.status] || "임시"}</span></td>
                   <td className="a-nowrap">{fmtDate(g.saved_at)}</td>
                   <td className="a-nowrap">{g.status === "published" && <a href={`/guide/${g.slug}/`} target="_blank" rel="noreferrer">사이트에서 보기</a>}</td>
                 </tr>
@@ -295,7 +298,13 @@ function Editor({ slug, run, go, setNotice }) {
   return (
     <section>
       <div className="a-head">
-        <h1>{isNew ? "새 글 쓰기" : "글 고치기"} {saved && <span className={`a-tag ${saved.status}`}>{live ? "공개 중" : "임시"}</span>}</h1>
+        <h1>{isNew ? "새 글 쓰기" : "글 고치기"} {saved && <span className={`a-tag ${saved.status}`}>{live ? "공개 중" : STATUS_LABEL[saved.status] || "임시"}</span>}</h1>
+        {saved?.status === "review" && (
+          <p className="a-note warn">
+            자동으로 쓴 글입니다. 사실과 출처를 확인한 뒤 공개하세요.
+            {guide.body_md.split(MARK).length > 1 && <> 본문에 <b>{MARK}</b> 표시가 {guide.body_md.split(MARK).length - 1}곳 있습니다. 공식 자료로 확인해 출처를 달거나 문장을 지워야 공개할 수 있습니다.</>}
+          </p>
+        )}
         <button type="button" className="a-btn" onClick={() => { sessionStorage.removeItem(DRAFT_KEY); go("guides"); }}>목록으로(저장 안 함)</button>
       </div>
       <form className="a-editor" onSubmit={(e) => e.preventDefault()}>
@@ -352,7 +361,9 @@ function Editor({ slug, run, go, setNotice }) {
           ) : (
             <>
               <button type="button" className="a-btn primary" onClick={() => save("published")} disabled={Boolean(busy)}>{busy === "published" ? "공개하는 중…" : "공개하기"}</button>
-              <button type="button" className="a-btn" onClick={() => save("draft")} disabled={Boolean(busy)}>{busy === "draft" ? "저장하는 중…" : "임시 저장"}</button>
+              {saved?.status === "review"
+                ? <button type="button" className="a-btn" onClick={() => save("review")} disabled={Boolean(busy)}>{busy === "review" ? "저장하는 중…" : "검토 대기로 저장"}</button>
+                : <button type="button" className="a-btn" onClick={() => save("draft")} disabled={Boolean(busy)}>{busy === "draft" ? "저장하는 중…" : "임시 저장"}</button>}
             </>
           )}
           {saved && <button type="button" className="a-btn danger" onClick={remove} disabled={Boolean(busy)}>글 지우기</button>}
@@ -459,7 +470,9 @@ function Stats({ run }) {
       <Loading state={status} />
       {status.data && (
         <ul className="a-status">
-          <li><b>글</b> 공개 {status.data.guides.published}편 · 임시 {status.data.guides.draft}편</li>
+          <li><b>글</b> 공개 {status.data.guides.published}편 · 검토 대기 {status.data.guides.review ?? 0}편 · 임시 {status.data.guides.draft}편</li>
+          {status.data.autowrite && <li><b>자동 글 작성</b> <Mark ok={status.data.autowrite.CRON_SECRET && status.data.autowrite.ANTHROPIC_API_KEY && status.data.autowrite.GOOGLE_ADS_REFRESH_TOKEN} no="꺼짐: CRON_SECRET·ANTHROPIC_API_KEY·GOOGLE_ADS_REFRESH_TOKEN 환경 변수를 확인하세요" /></li>}
+          {status.data.last_autowrite_error && <li><b>마지막 자동 작성 오류</b> {status.data.last_autowrite_error}</li>}
           <li><b>마지막 반영 요청</b> {fmtDate(status.data.last_deploy_request)}</li>
           <li><b>자동 반영(배포 훅)</b> <Mark ok={status.data.deploy_hook} no="없음: Vercel 에서 Deploy Hook 을 만들어 DEPLOY_HOOK_URL 로 넣어 주세요" /></li>
           <li><b>사진 저장소</b> <Mark ok={status.data.images} no="없음: Vercel 에서 Blob 저장소를 연결해 주세요" /></li>

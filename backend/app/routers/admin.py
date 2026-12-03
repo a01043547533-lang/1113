@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 from app import auth, images, visits
 from app.config import Settings
+from app.autowrite import UNVERIFIED_MARK
 from app.store import SLUG_RE, AdminExists, NotFound, SlugTaken, get_store
 
 KST = ZoneInfo("Asia/Seoul")
@@ -72,7 +73,7 @@ class GuideIn(BaseModel):
     title: str = ""
     description: str = ""
     body_md: str = ""
-    status: Literal["draft", "published"] = "draft"
+    status: Literal["draft", "review", "published"] = "draft"   # review: 자동으로 쓴 글(검토 대기, 공개 안 됨)
     sort_order: int = 99
     cta_label: str = ""
     cta_url: str = ""
@@ -115,6 +116,8 @@ def clean_guide(body: GuideIn) -> dict:
             problems.append("공개하려면 본문이 있어야 합니다.")
         if not g["description"]:
             problems.append("공개하려면 설명(검색 결과에 보이는 글)이 있어야 합니다.")
+        if UNVERIFIED_MARK in g["body_md"]:
+            problems.append(f"본문에 '{UNVERIFIED_MARK}' 표시가 남아 있습니다. 공식 자료로 확인해 출처를 달거나 문장을 지운 뒤 공개하세요.")
     if problems:
         raise HTTPException(422, " ".join(problems))
     return g
@@ -213,7 +216,10 @@ def status(_: dict = Depends(auth.require_admin), store=Depends(get_store),
     guides = store.list_guides()
     return {
         "guides": {"published": sum(g["status"] == "published" for g in guides),
-                   "draft": sum(g["status"] == "draft" for g in guides)},
+                   "draft": sum(g["status"] == "draft" for g in guides),
+                   "review": sum(g["status"] == "review" for g in guides)},
+        "last_autowrite_error": store.get_setting("last_autowrite_error"),
+        "autowrite": {k: bool(getattr(settings, k)) for k in ("CRON_SECRET", "ANTHROPIC_API_KEY", "GOOGLE_ADS_REFRESH_TOKEN")},
         "last_deploy_request": store.get_setting("last_deploy_request"),
         # 키 값은 내보내지 않고 있는지 없는지만 알려 준다
         "keys": {k: bool(getattr(settings, k)) for k in ("WORK24_JOB_KEY", "WORK24_TRAINING_KEY", "DATA_GO_KR_KEY")},

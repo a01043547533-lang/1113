@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routers import admin, hit, hub
+from app.routers import admin, cron, hit, hub
 
 
 
@@ -43,13 +43,14 @@ app.add_middleware(
 app.include_router(hub.router)
 app.include_router(admin.router)
 app.include_router(hit.router)
+app.include_router(cron.router)
 
 
 @app.middleware("http")
 async def no_store_for_admin(request, call_next):
-    """관리자 응답은 어디에도 저장(캐시)되지 않게 한다. 오류 응답도 포함."""
+    """관리자·cron 응답은 어디에도 저장(캐시)되지 않게 한다. 오류 응답도 포함."""
     response = await call_next(request)
-    if request.url.path.startswith("/api/admin"):
+    if request.url.path.startswith(("/api/admin", "/api/cron")):
         response.headers["Cache-Control"] = "no-store"
     return response
 

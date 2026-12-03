@@ -20,7 +20,7 @@ NOW = datetime.now(timezone.utc).replace(microsecond=0)
 def store():
     s = PgStore(URL)
     s.list_guides()     # 표를 만든다
-    for table in ("guides", "settings", "login_attempts", "admins", "visits"):
+    for table in ("keyword_queue", "keyword_seeds", "guides", "settings", "login_attempts", "admins", "visits"):
         s._run(f"DELETE FROM {table}")
     return s
 
@@ -128,3 +128,36 @@ def test_summarize_accepts_rows_from_the_database(store):
     store.add_visit(visit("v-1", today, seconds=30))
     s = visits.summarize(store.visits_since(today - timedelta(days=6)), today, 7)
     assert s["today"] == {"visitors": 1, "views": 1} and s["hours"][12] == 1      # 03:00 UTC = 한국 12시
+
+
+# --- 키워드 대기열과 시드
+def kw(name, searches=100, score=1.0):
+    return {"keyword": name, "avg_monthly_searches": searches, "competition": "LOW", "bid_low": 10, "bid_high": 20, "score": score, "seed": "s"}
+
+
+def test_keywords_upsert_claim_link_and_release(store):
+    assert store.upsert_keywords("jobmatch", [kw("가", 100, 2.0), kw("나", 10, 9.0), kw("다", 500, 5.0)], min_searches=50) == (3, 0)
+    assert {k["keyword"]: k["status"] for k in store.list_keywords("jobmatch")} == {"가": "대기", "나": "제외", "다": "대기"}
+    assert store.upsert_keywords("jobmatch", [kw("다", 900, 7.5)], min_searches=50) == (0, 1)
+    assert store.count_keywords("jobmatch", "대기") == 2
+    got = store.claim_keyword("jobmatch")
+    assert got["keyword"] == "다" and got["status"] == "작성중" and got["avg_monthly_searches"] == 900
+    store.create_guide(guide("auto-post"))
+    store.set_keyword_status("jobmatch", "다", "발행됨", post_id="auto-post")
+    store.update_guide("auto-post", {"slug": "auto-post-2"})                  # 글 주소를 바꾸면 따라 바뀐다
+    assert store.list_keywords("jobmatch", "발행됨")[0]["post_id"] == "auto-post-2"
+    store.delete_guide("auto-post-2")                                         # 글을 지우면 연결만 비워진다
+    assert store.list_keywords("jobmatch", "발행됨")[0]["post_id"] is None
+    store.claim_keyword("jobmatch")
+    assert store.release_stale_claims("jobmatch", 0) == 1 and store.count_keywords("jobmatch", "대기") == 1
+    store.set_keyword_status("jobmatch", "가", "대기", attempts=1)
+    assert store.list_keywords("jobmatch", "대기")[0]["attempts"] == 1
+
+
+def test_seeds_add_toggle_delete(store):
+    store.add_seeds("jobmatch", ["실업급여", "중장년 일자리", "실업급여"])
+    assert [s["seed"] for s in store.list_seeds("jobmatch")] == ["실업급여", "중장년 일자리"]
+    store.set_seed_active("jobmatch", "실업급여", False)
+    assert [s["seed"] for s in store.list_seeds("jobmatch", active_only=True)] == ["중장년 일자리"]
+    store.delete_seed("jobmatch", "중장년 일자리")
+    assert [s["seed"] for s in store.list_seeds("jobmatch")] == ["실업급여"]

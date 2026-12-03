@@ -46,3 +46,34 @@ CREATE TABLE IF NOT EXISTS visits (
 );
 
 CREATE INDEX IF NOT EXISTS visits_day ON visits (day);
+
+-- 키워드 대기열: Google Ads 키워드 플래너 숫자(app/keywords.py 가 채움)와 자동 글 작성 상태(app/autowrite.py)
+-- status: 대기 → 작성중 → 발행됨(관리자 화면에 '검토 대기' 글로 저장됨) / 제외(검색 50 미만이거나 두 번 실패)
+-- post_id: 그 키워드로 쓴 글의 주소(guides.slug). 글 주소를 바꾸면 따라 바뀌고, 글을 지우면 비워진다.
+CREATE TABLE IF NOT EXISTS keyword_queue (
+  site text NOT NULL DEFAULT 'jobmatch',
+  keyword text NOT NULL,
+  avg_monthly_searches integer NOT NULL DEFAULT 0,
+  competition text NOT NULL DEFAULT '',
+  bid_low integer NOT NULL DEFAULT 0,
+  bid_high integer NOT NULL DEFAULT 0,
+  score numeric NOT NULL DEFAULT 0,
+  status text NOT NULL DEFAULT '대기',
+  seed text NOT NULL DEFAULT '',
+  fetched_at timestamptz NOT NULL DEFAULT now(),
+  post_id text REFERENCES guides (slug) ON UPDATE CASCADE ON DELETE SET NULL,
+  claimed_at timestamptz,
+  attempts integer NOT NULL DEFAULT 0,
+  PRIMARY KEY (site, keyword)
+);
+
+CREATE INDEX IF NOT EXISTS keyword_queue_pick ON keyword_queue (site, status, score DESC);
+
+-- 키워드 수집에 넣는 시드. active 를 false 로 바꾸면 다음 수집부터 빠진다.
+CREATE TABLE IF NOT EXISTS keyword_seeds (
+  site text NOT NULL DEFAULT 'jobmatch',
+  seed text NOT NULL,
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (site, seed)
+);

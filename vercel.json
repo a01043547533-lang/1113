@@ -9,7 +9,7 @@
   ],
   "functions": {
     "api/index.py": {
-      "maxDuration": 120,
+      "maxDuration": 300,
       "includeFiles": "backend/app/**"
     }
   },
@@ -72,6 +72,29 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/api/cron/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/keywords",
+      "schedule": "0 0 * * 1"
+    },
+    {
+      "path": "/api/cron/write",
+      "schedule": "0 22 * * *"
     }
   ]
 }

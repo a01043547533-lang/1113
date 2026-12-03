@@ -148,7 +148,7 @@ def test_status_reports_counts_and_whether_keys_exist(owner, deploys):
     owner.client.post(G, json=body("draft-guide"))
     r = owner.client.get("/api/admin/status")
     d = r.json()
-    assert d["guides"] == {"published": 1, "draft": 1}
+    assert d["guides"] == {"published": 1, "draft": 1, "review": 0}
     assert d["keys"] == {"WORK24_JOB_KEY": True, "WORK24_TRAINING_KEY": False, "DATA_GO_KR_KEY": False}
     assert d["deploy_hook"] is True and d["images"] is False
     assert "secret-key-value" not in r.text
@@ -212,3 +212,20 @@ def test_write_through_a_proxy_that_forwards_the_public_host_is_accepted(owner, 
     assert owner.client.post(G, json=body(), headers=headers).status_code == 201
     headers["origin"] = "https://evil.example"
     assert owner.client.post(G, json=body("other-guide"), headers=headers).status_code == 403
+
+
+# --- 자동으로 쓴 글: '검토 대기'(review)는 공개되지 않고, 출처 확인 표시가 남아 있으면 공개할 수 없다
+
+def test_review_status_is_kept_and_not_published(owner, deploys):
+    r = owner.client.post(G, json=body(slug="auto-post", status="review"))
+    assert r.status_code == 201 and r.json()["guide"]["status"] == "review"
+    assert r.json()["guide"]["published"] is None and deploys["n"] == 0
+
+
+def test_cannot_publish_while_an_unverified_mark_remains(owner, deploys):
+    from app.autowrite import UNVERIFIED_MARK
+    owner.client.post(G, json=body(slug="auto-post", status="review", body_md=f"하루 6만 원입니다. {UNVERIFIED_MARK}"))
+    r = owner.client.put(f"{G}/auto-post", json=body(slug="auto-post", status="published", body_md=f"하루 6만 원입니다. {UNVERIFIED_MARK}"))
+    assert r.status_code == 422 and "출처" in r.text
+    r = owner.client.put(f"{G}/auto-post", json=body(slug="auto-post", status="published", body_md="하루 6만 원입니다. [출처](https://www.work24.go.kr/)"))
+    assert r.status_code == 200 and r.json()["guide"]["status"] == "published"

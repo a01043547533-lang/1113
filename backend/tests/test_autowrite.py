@@ -1,0 +1,133 @@
+"""자동 글 작성 시험. Claude 는 부르지 않고, 응답 모양(글 조각 + 출처)을 흉내 낸다."""
+import asyncio
+
+import pytest
+
+from app import autowrite
+from app.store import MemoryStore
+from tests.conftest import make_settings
+
+MARK = autowrite.UNVERIFIED_MARK
+SRC = {"url": "https://www.work24.go.kr/ei/benefit", "title": "고용24 구직급여 안내"}
+
+DRAFT_HEAD = "제목: 실업급여 조건, 50대가 먼저 확인할 세 가지\n설명: 고용24 안내를 바탕으로 실업급여(구직급여) 조건을 정리했습니다.\n주소: unemployment-benefit-conditions\n---\n"
+
+
+def blocks(*parts):
+    """(글, [출처…]) 묶음을 Claude 응답의 text 블록 모양으로."""
+    return [{"type": "text", "text": t, "citations": c} for t, c in parts]
+
+
+def settings(**over):
+    return make_settings(ANTHROPIC_API_KEY="k", **over)
+
+
+def waiting(store, *names):
+    store.upsert_keywords("jobmatch", [{"keyword": n, "avg_monthly_searches": 1000 * (i + 1), "competition": "LOW",
+                                        "bid_low": 0, "bid_high": 100 * (i + 1), "score": float(i + 1), "seed": "s"}
+                                       for i, n in enumerate(names)])
+
+
+def test_cited_sentences_get_a_source_link_and_uncited_facts_get_marked():
+    parts = blocks(
+        (DRAFT_HEAD + "## 받을 수 있는 사람\n\n", []),
+        ("이직 전 18개월 동안 피보험 단위기간이 180일 이상이어야 합니다.", [SRC]),
+        ("\n\n하루 상한액은 6만 6천 원이라는 말이 많습니다.\n\n먼저 내 이력을 확인해 보세요.\n", []),
+    )
+    draft = autowrite.assemble(parts, today="2026-12-03")
+    assert draft["title"] == "실업급여 조건, 50대가 먼저 확인할 세 가지"
+    assert draft["slug"] == "unemployment-benefit-conditions"
+    body = draft["body_md"]
+    assert "180일 이상이어야 합니다. [출처: 고용24 구직급여 안내](https://www.work24.go.kr/ei/benefit)" in body
+    assert f"6만 6천 원이라는 말이 많습니다. {MARK}" in body          # 숫자가 있는데 출처가 없으면 표시
+    assert "먼저 내 이력을 확인해 보세요.\n" in body and f"확인해 보세요. {MARK}" not in body   # 숫자 없는 문장은 그대로
+    assert "## 확인한 자료" in body and "2026-12-03" in body and SRC["url"] in body
+    assert draft["unverified"] == 1
+
+
+def test_sources_outside_official_sites_are_not_used_as_proof():
+    parts = blocks((DRAFT_HEAD, []), ("상한액은 하루 6만 6천 원입니다.", [{"url": "https://blog.example.com/a", "title": "개인 블로그"}]))
+    body = autowrite.assemble(parts, today="2026-12-03")["body_md"]
+    assert "blog.example.com" not in body and MARK in body
+
+
+def test_write_one_saves_a_review_draft_and_links_the_keyword(monkeypatch):
+    store = MemoryStore()
+    waiting(store, "중장년 일자리", "실업급여 조건")       # 점수 높은 쪽: 실업급여 조건
+    seen = {}
+
+    async def fake_ask(settings, keyword, recent_titles):
+        seen["keyword"] = keyword
+        seen["status_while_writing"] = {r["keyword"]: r["status"] for r in store.list_keywords("jobmatch")}[keyword]
+        return blocks((DRAFT_HEAD, []), ("피보험 단위기간이 180일 이상이어야 합니다.", [SRC]))
+
+    monkeypatch.setattr(autowrite, "ask_claude", fake_ask)
+    result = asyncio.run(autowrite.write_one(store, settings()))
+    assert seen == {"keyword": "실업급여 조건", "status_while_writing": "작성중"}
+    g = store.get_guide("unemployment-benefit-conditions")
+    assert g["status"] == "review" and g["published"] is None
+    q = {r["keyword"]: r for r in store.list_keywords("jobmatch")}
+    assert q["실업급여 조건"]["status"] == "발행됨" and q["실업급여 조건"]["post_id"] == g["slug"]
+    assert q["중장년 일자리"]["status"] == "대기"
+    assert result["slug"] == g["slug"] and result["status"] == "review"
+
+
+def test_slug_that_is_taken_gets_a_number():
+    store = MemoryStore()
+    store.create_guide({"slug": "unemployment-benefit-conditions", "title": "기존 글", "status": "published"})
+    waiting(store, "실업급여 조건")
+
+    async def fake_ask(*a):
+        return blocks((DRAFT_HEAD, []), ("본문입니다.", []))
+
+    autowrite.ask_claude, old = fake_ask, autowrite.ask_claude
+    try:
+        result = asyncio.run(autowrite.write_one(store, settings()))
+    finally:
+        autowrite.ask_claude = old
+    assert result["slug"] == "unemployment-benefit-conditions-2"
+    assert store.get_guide("unemployment-benefit-conditions")["title"] == "기존 글"   # 기존 글은 그대로
+
+
+def test_failure_puts_the_keyword_back_and_gives_up_after_two_tries(monkeypatch):
+    store = MemoryStore()
+    waiting(store, "실업급여 조건")
+
+    async def broken(*a):
+        raise RuntimeError("API 오류")
+
+    monkeypatch.setattr(autowrite, "ask_claude", broken)
+    for _ in range(2):
+        with pytest.raises(RuntimeError):
+            asyncio.run(autowrite.write_one(store, settings()))
+    assert store.list_keywords("jobmatch")[0]["status"] == "제외"
+    assert store.list_guides() == []
+
+
+def test_nothing_waiting_means_nothing_written(monkeypatch):
+    async def never(*a):
+        raise AssertionError("부르면 안 됨")
+
+    monkeypatch.setattr(autowrite, "ask_claude", never)
+    assert asyncio.run(autowrite.write_one(MemoryStore(), settings())) == {"written": False, "reason": "대기 중인 키워드가 없습니다."}
+
+
+def test_a_keyword_stuck_in_writing_goes_back_to_waiting():
+    store = MemoryStore()
+    waiting(store, "실업급여 조건")
+    store.claim_keyword("jobmatch")
+    store.release_stale_claims("jobmatch", minutes=0)
+    assert store.list_keywords("jobmatch")[0]["status"] == "대기"
+
+
+def test_same_words_in_another_order_are_not_written_twice(monkeypatch):
+    store = MemoryStore()
+    waiting(store, "국비 지원 교육", "국비지원 ai", "ai 국비 지원")      # 마지막이 점수 1위
+
+    async def fake_ask(*a):
+        return blocks((DRAFT_HEAD, []), ("본문입니다.", []))
+
+    monkeypatch.setattr(autowrite, "ask_claude", fake_ask)
+    asyncio.run(autowrite.write_one(store, settings()))
+    q = {r["keyword"]: r["status"] for r in store.list_keywords("jobmatch")}
+    assert q == {"ai 국비 지원": "발행됨", "국비지원 ai": "제외", "국비 지원 교육": "대기"}
