@@ -96,10 +96,13 @@ async def ask_claude(settings: Settings, keyword: str, recent_titles: list[str])
     if not settings.ANTHROPIC_API_KEY:
         raise RuntimeError("ANTHROPIC_API_KEY 환경 변수가 비어 있습니다.")
     client = anthropic.AsyncAnthropic(api_key=settings.ANTHROPIC_API_KEY, timeout=TIME_BUDGET, max_retries=1)
+    # 기본형 검색 도구를 쓴다. 최신형(2026-02-09 판, 동적 필터링)은 검색 결과를 코드로 걸러 읽어서 본문에 인용(citation)이 붙지 않는다
+    # (2026-12-03 실제 응답으로 확인). 인용이 있어야 문장마다 공식 출처를 달고, 없는 문장을 표시할 수 있다.
     tools = [
-        {"type": "web_search_20260209", "name": "web_search", "max_uses": 6, "allowed_domains": OFFICIAL_DOMAINS,
+        {"type": "web_search_20250305", "name": "web_search", "max_uses": 6, "allowed_domains": OFFICIAL_DOMAINS,
          "user_location": {"type": "approximate", "country": "KR", "timezone": "Asia/Seoul"}},
-        {"type": "web_fetch_20260209", "name": "web_fetch", "max_uses": 4, "allowed_domains": OFFICIAL_DOMAINS},
+        {"type": "web_fetch_20250910", "name": "web_fetch", "max_uses": 3, "allowed_domains": OFFICIAL_DOMAINS,
+         "max_content_tokens": 20000},
     ]
     messages = [{"role": "user", "content": _user_prompt(keyword, recent_titles, _today())}]
     parts: list[dict] = []
@@ -142,27 +145,63 @@ def _slug(raw: str) -> str:
     return s if len(s) >= 3 and SLUG_RE.match(s) and s != "page" else ""
 
 
-def _mark_unverified(body: str) -> str:
-    """숫자가 있는데 공식 출처 링크가 없는 문단(목록은 줄마다)에 표시를 붙인다. 소제목·표 머리는 건드리지 않는다."""
+CITE = re.compile("\x00(\\d+)\x00")          # 인용이 붙은 조각 뒤에 끼워 두는 표시(본문에는 남지 않는다)
+SENTENCE_END = re.compile("(?<=[.!?])((?:\x00\\d+\x00)*)(\\s+)")
+
+
+def _has_number(s: str) -> bool:
+    return bool(re.search(r"\d", CITE.sub("", s)))
+
+
+def _links(chunk: str, sources: list[tuple[str, str]]) -> str:
+    seen = []
+    for n in CITE.findall(chunk):
+        if int(n) not in seen:
+            seen.append(int(n))
+    return " ".join(f"[출처: {sources[n][1].replace(']', ')')}]({sources[n][0]})" for n in seen)
+
+
+def _finish(body: str, sources: list[tuple[str, str]]) -> str:
+    """문장마다: 숫자가 있는데 공식 출처 인용이 없으면 표시를 붙인다. 출처 링크는 문단(목록은 줄) 끝에 모아 단다."""
     out = []
     for para in body.split("\n\n"):
         p = para.strip()
         if not p or p.startswith("#"):
-            out.append(para)
+            out.append(CITE.sub("", para))
             continue
-        if p.startswith("|"):
-            needs = re.search(r"\d", p) and "](http" not in p and UNVERIFIED_MARK not in p
-            out.append(para.rstrip() + (f"\n\n{UNVERIFIED_MARK} 표의 숫자를 공식 자료로 확인하세요." if needs else ""))
+        if p.startswith("|"):                                   # 표: 표 아래에 출처나 확인 안내
+            links = _links(para, sources)
+            plain = CITE.sub("", para).rstrip()
+            if links:
+                plain += f"\n\n출처: {links}"
+            elif _has_number(para) and UNVERIFIED_MARK not in para:
+                plain += f"\n\n{UNVERIFIED_MARK} 표의 숫자를 공식 자료로 확인하세요."
+            out.append(plain)
             continue
         lines = para.split("\n")
-        if all(re.match(r"\s*(\d+\.|[-*])\s", ln) for ln in lines if ln.strip()):
-            lines = [ln.rstrip() + f" {UNVERIFIED_MARK}" if re.search(r"\d", re.sub(r"^\s*\d+\.\s", "", ln)) and "](http" not in ln
-                     and UNVERIFIED_MARK not in ln else ln for ln in lines]
-            out.append("\n".join(lines))
+        if all(re.match(r"\s*(\d+\.|[-*])\s", ln) for ln in lines if ln.strip()):   # 목록: 줄마다
+            done = []
+            for ln in lines:
+                links = _links(ln, sources)
+                text = CITE.sub("", ln).rstrip()
+                if links:
+                    text += f" {links}"
+                elif _has_number(re.sub(r"^\s*\d+\.\s", "", ln)) and UNVERIFIED_MARK not in ln:
+                    text += f" {UNVERIFIED_MARK}"
+                done.append(text)
+            out.append("\n".join(done))
             continue
-        if re.search(r"\d", p) and "](http" not in p and UNVERIFIED_MARK not in p:
-            para = para.rstrip() + f" {UNVERIFIED_MARK}"
-        out.append(para)
+        pieces = SENTENCE_END.split(para)                       # [문장, 표시들, 빈칸, 문장, ...]
+        text = ""
+        for i in range(0, len(pieces), 3):
+            sent = pieces[i] + ((pieces[i + 1] or "") if i + 1 < len(pieces) else "")
+            gap = pieces[i + 2] if i + 2 < len(pieces) else ""
+            if _has_number(sent) and not CITE.search(sent) and UNVERIFIED_MARK not in sent:
+                sent = sent.rstrip() + f" {UNVERIFIED_MARK}"
+            text += sent + gap
+        links = _links(text, sources)
+        text = CITE.sub("", text).rstrip()
+        out.append(text + (f" {links}" if links else ""))
     return "\n\n".join(out)
 
 
@@ -174,26 +213,24 @@ def assemble(parts: list[dict], today: str) -> dict:
     parts = [dict(p) for p in parts[start:]]
     parts[0]["text"] = parts[0]["text"][parts[0]["text"].index("제목:"):]
 
-    sources: dict[str, str] = {}
+    sources: list[tuple[str, str]] = []                         # (주소, 제목). 공식 누리집만
     text = ""
     for p in parts:
-        t = p["text"]
-        cites = []
+        text += p["text"].replace("\x00", "")
         for c in p.get("citations") or []:
-            if is_official(c["url"]) and c["url"] not in [x["url"] for x in cites]:
-                cites.append(c)
-                sources.setdefault(c["url"], c.get("title") or c["url"])
-        if cites:
-            tail = t[len(t.rstrip()):]
-            links = " ".join(f"[출처: {(c.get('title') or '공식 자료').replace(']', ')')}]({c['url']})" for c in cites)
-            t = f"{t.rstrip()} {links}{tail}"
-        text += t
+            if not is_official(c["url"]):
+                continue
+            urls = [u for u, _ in sources]
+            if c["url"] not in urls:
+                sources.append((c["url"], c.get("title") or "공식 자료"))
+                urls.append(c["url"])
+            text += f"\x00{urls.index(c['url'])}\x00"
 
     head, sep, body = text.partition("\n---")
     if not sep:
         raise RuntimeError("원고 형식이 맞지 않습니다(--- 줄이 없음).")
     meta = {}
-    for line in head.splitlines():
+    for line in CITE.sub("", head).splitlines():
         if ":" in line:
             k, v = line.split(":", 1)
             meta[k.strip()] = v.strip()
@@ -201,9 +238,9 @@ def assemble(parts: list[dict], today: str) -> dict:
     if not title:
         raise RuntimeError("원고에 제목이 없습니다.")
     body = re.sub(r"^\s*#\s[^\n]*\n", "", body.lstrip("\n-").lstrip("\n"))   # 혹시 쓴 '# 제목' 줄은 뺀다
-    body = _mark_unverified(body.strip())
+    body = _finish(body.strip(), sources)
 
-    listing = "\n".join(f"- [{t.replace(']', ')')}]({u})" for u, t in sources.items()) or f"- 확인한 공식 자료가 없습니다. {UNVERIFIED_MARK}"
+    listing = "\n".join(f"- [{t.replace(']', ')')}]({u})" for u, t in sources) or f"- 확인한 공식 자료가 없습니다. {UNVERIFIED_MARK}"
     body += (f"\n\n## 확인한 자료\n\n{listing}\n\n자료 확인일: {today}. 금액·조건·일정은 바뀔 수 있으니 신청 전에 해당 기관 누리집에서 다시 확인하세요.")
     return {"title": title, "description": meta.get("설명", "")[:300], "slug": _slug(meta.get("주소", "")),
             "body_md": body, "unverified": body.count(UNVERIFIED_MARK), "sources": len(sources)}

@@ -131,3 +131,27 @@ def test_same_words_in_another_order_are_not_written_twice(monkeypatch):
     asyncio.run(autowrite.write_one(store, settings()))
     q = {r["keyword"]: r["status"] for r in store.list_keywords("jobmatch")}
     assert q == {"ai 국비 지원": "발행됨", "국비지원 ai": "제외", "국비 지원 교육": "대기"}
+
+
+def test_fragment_citations_put_links_at_the_paragraph_end_and_marks_on_uncited_sentences():
+    q = {"url": "https://www.q-net.or.kr/crf005.do?jmCd=7910", "title": "큐넷 한식조리기능사"}
+    parts = blocks(
+        (DRAFT_HEAD + "응시료는 ", []),
+        ("필기 14,500원, 실기 26,900원", [q]),
+        ("입니다. 시행 기관은 ", []),
+        ("한국산업인력공단", [q]),
+        ("입니다. 합격률은 40% 안팎이라고들 합니다. 학원은 집 가까운 곳이 좋습니다.\n", []),
+    )
+    body = autowrite.assemble(parts, today="2026-12-03")["body_md"]
+    first = body.split("\n\n")[0]
+    assert first.startswith("응시료는 필기 14,500원, 실기 26,900원입니다. 시행 기관은 한국산업인력공단입니다.")
+    assert f"합격률은 40% 안팎이라고들 합니다. {MARK}" in first
+    assert f"좋습니다. {MARK}" not in first
+    assert first.endswith(f"[출처: 큐넷 한식조리기능사]({q['url']})")
+    assert first.count(q["url"]) == 1
+
+
+def test_ask_claude_uses_the_search_tools_that_return_citations():
+    import inspect
+    src = inspect.getsource(autowrite.ask_claude)
+    assert "web_search_20250305" in src and "20260209" not in src
