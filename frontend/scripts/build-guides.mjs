@@ -88,7 +88,7 @@ function pager(cur, total) {
 
 // 게시판 한 쪽: 번호 · 제목(새 글 표시) · 작성일
 function boardHtml(slice, { cur, total, count, startNo, today }) {
-  const tr = slice.map((g, i) => `<tr class="g-row"><td class="g-num">${startNo - i}</td><td class="g-title"><a href="/guide/${g.meta.slug}/">${isNew(g, today) ? `<span class="g-new" data-date="${g.meta.published}">새 글</span>` : ""}${esc(g.meta.title)}</a></td><td class="g-date"><time datetime="${g.meta.published}">${dotDate(g.meta.published)}</time></td></tr>`).join("\n");
+  const tr = slice.map((g, i) => `<tr class="g-row"><td class="g-num">${startNo - i}</td><td class="g-title"><a href="/guide/${g.meta.slug}/">${isNew(g, today) ? `<span class="g-new" data-date="${g.meta.published}">새 글</span>` : ""}<strong>${esc(g.meta.title)}</strong><span class="g-desc">${esc(g.meta.description)}</span></a></td><td class="g-date"><time datetime="${g.meta.published}">${dotDate(g.meta.published)}</time></td></tr>`).join("\n");
   return `<section class="g-list g-board-wrap"><h1>재취업 가이드</h1><p class="g-lead">공공 데이터를 직접 모아 분석하고, 공식 누리집에서 확인한 내용만 씁니다. 글마다 출처와 확인한 날짜를 적어 둡니다.</p>
 <p class="g-count">전체 <strong>${count}</strong>편${total > 1 ? ` · ${cur}/${total}쪽` : ""}</p>
 <table class="g-board"><caption class="g-sr">재취업 가이드 글 목록${total > 1 ? ` ${cur}쪽` : ""}</caption>
@@ -156,7 +156,7 @@ ${body}
 <footer class="g-foot">
   <div class="g-wrap">
     <p><strong>${NAME}</strong> · 50세 이상을 위한 무료 재취업 정보. 회원가입이 없고 이름·연락처 같은 개인정보를 모으지 않습니다.</p>
-    <p>운영: ${OPERATOR.team} · 문의 <a href="mailto:${OPERATOR.email}">${OPERATOR.email}</a> · <a href="/guide/">가이드 전체</a> · <a href="/">처음 화면</a></p>
+    <p>운영: ${OPERATOR.team} · 문의 <a href="mailto:${OPERATOR.email}">${OPERATOR.email}</a> · <a href="/guide/">재취업 가이드</a> · <a href="/">처음 화면</a></p>
     <p>${PAGES.map(([slug, label]) => `<a href="/${slug}/">${label}</a>`).join(" · ")}</p>
   </div>
 </footer>

@@ -248,9 +248,8 @@ export default function App() {
     else toSearch();
   }
 
-  // 결과 보기 버튼: 국비 교육·자격증 시험 중 고른다. 채용·알바 메뉴나 카드로 내려왔으면 그 버튼도 함께.
-  const views = [["trainings", "국비 교육"], ["exams", "자격증 시험"]];
-  if (tab === "jobs" || tab === "alba") views.push([tab, tab === "jobs" ? "채용 · 알바" : "알바"]);
+  // 결과 보기 버튼: 국비 교육·자격증 시험·채용·알바 셋을 처음부터 보여 준다.
+  const views = [["trainings", "국비 교육"], ["exams", "자격증 시험"], tab === "alba" ? ["alba", "알바"] : ["jobs", "채용 · 알바"]];
 
   return (
     <>
