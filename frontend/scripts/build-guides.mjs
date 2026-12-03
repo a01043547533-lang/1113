@@ -84,6 +84,11 @@ function page(site, { title, description, urlPath, body, jsonld, type = "article
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:site_name" content="${NAME}" />
+<meta property="og:url" content="${site}${urlPath}" />
+<meta property="og:image" content="${site}/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico?v=4" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
@@ -91,6 +96,7 @@ function page(site, { title, description, urlPath, body, jsonld, type = "article
 <link rel="stylesheet" href="/guide/guide.css" />
 <link rel="alternate" type="application/rss+xml" title="${NAME} 가이드" href="${site}/rss.xml" />
 <script src="/hit.js" defer></script>
+<script src="/guide/share.js" defer></script>
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>\n` : ""}</head>
 <body>
 <header class="g-nav">
@@ -128,6 +134,7 @@ function articleHtml(g, all) {
 ${md(g.body)}
   </div>
   ${cta}
+  <p class="g-share-row"><button type="button" class="g-share" data-share>이 글 공유하기</button></p>
 </article>
 ${related.length ? `<section class="g-related" aria-labelledby="rel"><h2 id="rel">함께 읽으면 좋은 글</h2><ul>${related.map((r) => `<li><a href="/guide/${r.meta.slug}/"><strong>${esc(r.meta.title)}</strong><span>${esc(r.meta.description)}</span></a></li>`).join("")}</ul></section>` : ""}`;
 }
@@ -259,11 +266,22 @@ ${items}
 </rss>
 `);
     const indexPath = path.join(outDir, "index.html");
-    const index = fs.readFileSync(indexPath, "utf8");
+    let index = fs.readFileSync(indexPath, "utf8");
     if (!index.includes("application/rss+xml")) {
-      fs.writeFileSync(indexPath, index.replace("</head>", `  <link rel="alternate" type="application/rss+xml" title="${NAME} 가이드" href="${site}/rss.xml" />
-  </head>`));
+      index = index.replace("</head>", () => `  <link rel="alternate" type="application/rss+xml" title="${NAME} 가이드" href="${site}/rss.xml" />
+  </head>`);
     }
+    // 첫 화면에 가이드 목록을 심는다: 화면(React)이 이 자료로 '재취업 가이드' 묶음을 그리고,
+    // 자바스크립트를 돌리지 않는 로봇이 읽는 요약(noscript)에도 글마다 링크를 넣는다.
+    if (!index.includes('id="guides-data"')) {
+      const data = JSON.stringify(guides.map((g) => ({ slug: g.meta.slug, title: g.meta.title, description: g.meta.description, updated: g.meta.updated }))).replace(/</g, "\\u003c");
+      index = index.replace("</body>", () => `<script id="guides-data" type="application/json">${data}</script>
+</body>`);
+      const links = guides.map((g) => `<li><a href="/guide/${g.meta.slug}/">${esc(g.meta.title)}</a></li>`).join("\n");
+      index = index.replace(/(<noscript>[\s\S]*?<li><a href="\/guide\/">[^<]*<\/a><\/li>)/, (m) => `${m}
+${links}`);
+    }
+    fs.writeFileSync(indexPath, index);
   }
   return { guides: guides.length, pages: pageUrls.length, urls: urls.map((u) => `${site}${u}`) };
 }

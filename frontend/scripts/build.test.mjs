@@ -164,3 +164,32 @@ test("없는 주소용 안내 화면(404.html)이 있고, 검색에 잡히지 �
   assert.ok(html.includes("찾을 수 없습니다"));
   assert.ok(html.includes('href="/"') && html.includes('href="/guide/"'));
 });
+
+test("모든 페이지에 공유용 그림(og:image)과 주소(og:url)가 전체 주소로 들어간다", async () => {
+  const out = await built();
+  for (const [p, url] of [["guide/index.html", "/guide/"], ["guide/sample-guide/index.html", "/guide/sample-guide/"], ["about/index.html", "/about/"]]) {
+    const html = read(out, p);
+    assert.ok(html.includes(`<meta property="og:image" content="${SITE}/og.png" />`), p);
+    assert.ok(html.includes(`<meta property="og:url" content="${SITE}${url}" />`), p);
+    assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image" />'), p);
+  }
+});
+
+test("첫 화면에 가이드 목록(제목·설명·주소)을 심어 두고, 자바스크립트 없는 요약에도 글 링크를 넣는다", async () => {
+  const out = makeOut();
+  fs.writeFileSync(path.join(out, "index.html"), '<!doctype html><html><head></head><body><div id="root"></div><noscript><ul>\n<li><a href="/guide/">가이드</a></li></ul></noscript></body></html>');
+  await build({ outDir: out, site: SITE, guides: [guide(), guide({ meta: { slug: "second", title: "둘째 </script> 글", order: 2 } })] });
+  const html = read(out, "index.html");
+  const m = html.match(/<script id="guides-data" type="application\/json">(.*?)<\/script>/s);
+  assert.ok(m, "guides-data 없음");
+  const list = JSON.parse(m[1]);
+  assert.deepEqual(list.map((g) => g.slug), ["sample-guide", "second"]);
+  assert.equal(list[1].title, "둘째 </script> 글");
+  assert.equal(list[0].description, "시험용 설명입니다.");
+  assert.ok(html.includes('<li><a href="/guide/sample-guide/">시험 글</a></li>'));
+});
+
+test("가이드 글 끝에 공유 단추가 있다", async () => {
+  const html = read(await built(), "guide/sample-guide/index.html");
+  assert.ok(html.includes('class="g-share"'));
+});

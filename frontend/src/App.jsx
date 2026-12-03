@@ -94,6 +94,11 @@ const FAQ = [
     "한국노인인력개발원의 중장년·노인 구인정보와 고용센터 채용행사입니다. 알바와 그 밖의 공고는 각 사이트에서 같은 조건으로 검색한 화면을 열어 줍니다."],
 ];
 
+// 가이드 글 목록: 빌드할 때 index.html 에 심어 둔 자료(scripts/build-guides.mjs). 개발 화면에는 없어서 빈 목록이 된다.
+const GUIDES = (() => {
+  try { return JSON.parse(document.getElementById("guides-data")?.textContent || "[]"); } catch { return []; }
+})();
+
 const TABS = [
   ["trainings", "국비 교육", "sky"],
   ["exams", "자격증 시험", "leaf"],
@@ -201,6 +206,21 @@ export default function App() {
       setError("정보를 불러오지 못했습니다. 잠시 뒤에 다시 눌러 주세요.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  // 지금 보는 결과(지역·분야·탭이 주소에 들어 있다)를 다른 사람에게 보낸다.
+  // 휴대폰에서는 기기의 공유 창(카카오톡·문자 등)이 열리고, 안 되면 주소를 복사한다.
+  const [copied, setCopied] = useState(false);
+  async function share() {
+    const url = window.location.href;
+    try {
+      if (navigator.share) { await navigator.share({ title: `${sido} ${preset} 재취업 정보 | 50+ 재취업 길잡이`, url }); return; }
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch (err) {
+      if (err?.name !== "AbortError") window.prompt("아래 주소를 복사해 보내세요", url);
     }
   }
 
@@ -362,7 +382,10 @@ export default function App() {
                   <span aria-hidden="true">·</span>
                   <strong>{data.query.preset}</strong>
                 </p>
-                <button type="button" className="link-btn" onClick={toSearch}>조건 바꾸기</button>
+                <span className="results-actions">
+                  <button type="button" className="link-btn" onClick={share}>{copied ? "주소를 복사했어요" : "공유하기"}</button>
+                  <button type="button" className="link-btn" onClick={toSearch}>조건 바꾸기</button>
+                </span>
               </div>
               <div className="tabs" role="tablist" aria-label="결과 종류">
                 {TABS.map(([k, label, tone]) => {
@@ -453,6 +476,28 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        {GUIDES.length > 0 && (
+          <section className="home-guides" aria-labelledby="hg-title">
+            <div className="wrap">
+              <div className="hg-head">
+                <h2 id="hg-title">재취업 가이드</h2>
+                <a href="/guide/" className="hg-all">전체 보기 <Arrow size={16} /></a>
+              </div>
+              <p className="hg-lead">공공 데이터를 직접 모아 분석한 글입니다. 글마다 출처와 확인한 날짜를 적습니다.</p>
+              <ul className="hg-list">
+                {GUIDES.slice(0, 6).map((g) => (
+                  <li key={g.slug}>
+                    <a href={`/guide/${g.slug}/`}>
+                      <strong>{g.title}</strong>
+                      <span>{g.description}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
         <section id="faq" className="faq" aria-labelledby="faq-title">
           <div className="wrap faq-in">

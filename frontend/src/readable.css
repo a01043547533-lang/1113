@@ -240,3 +240,19 @@ a[href^="tel:"]:not(.btn) { display: inline-block; padding-block: 12px; margin-b
 .tile-num small { font-size: max(13px, .38em); }
 /* 바로 가기 줄 바로 아래 첫 제목에는 구분선·윗여백을 넣지 않는다 */
 .tab-panel > div > .jump + .tab-title { margin-top: 4px; padding-top: 0; border-top: 0; }
+
+/* ── 첫 화면의 가이드 글 묶음, 결과 공유 단추(2026-12-03) ───────────────── */
+.home-guides { padding-block: 72px; border-top: 1px solid var(--line); background: var(--bg); }
+.hg-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.hg-head h2 { font-size: clamp(28px, 3vw, 38px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
+.hg-all { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--link); font-weight: 650; text-decoration: none; }
+.hg-all:hover { text-decoration: underline; text-underline-offset: 3px; }
+.hg-lead { margin: 8px 0 24px; color: var(--ink-2); }
+.hg-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.hg-list a { display: grid; gap: 8px; align-content: start; height: 100%; padding: 20px; border: 1px solid var(--hair); border-radius: var(--r); background: var(--surface); color: var(--ink); text-decoration: none; }
+.hg-list a:hover { border-color: var(--teal); }
+.hg-list strong { font-size: 19px; font-weight: 650; line-height: 1.45; letter-spacing: -0.02em; text-wrap: pretty; }
+.hg-list span { color: var(--ink-2); font-size: 16px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 1000px) { .hg-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .home-guides { padding-block: 48px; } .hg-list { grid-template-columns: minmax(0, 1fr); } .hg-list span { -webkit-line-clamp: 2; } }
+.results-actions { display: inline-flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
