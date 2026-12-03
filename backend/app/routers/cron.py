@@ -42,6 +42,13 @@ async def collect_keywords(response: Response, settings: Settings = Depends(get_
         raise HTTPException(502, str(e))
 
 
+@router.get("/queue", dependencies=[Depends(require_cron)])
+def queue(response: Response, settings: Settings = Depends(get_settings), store=Depends(get_store)):
+    """읽기만 한다: 시드·상태별 개수·점수 상위 대기 키워드."""
+    response.headers["Cache-Control"] = "no-store"
+    return keywords.queue_view(_store_or_503(store), settings.KEYWORD_SITE or "jobmatch")
+
+
 @router.get("/write", dependencies=[Depends(require_cron)])
 async def write_post(response: Response, settings: Settings = Depends(get_settings), store=Depends(get_store)):
     response.headers["Cache-Control"] = "no-store"

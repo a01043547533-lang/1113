@@ -406,6 +406,7 @@ function Stats({ run }) {
   const [days, setDays] = useState(30);
   const data = useLoad(run, () => api.stats(days), [days]);
   const status = useLoad(run, api.status);
+  const queue = useLoad(run, api.keywordQueue);
   const s = data.data;
   return (
     <section>
@@ -480,6 +481,21 @@ function Stats({ run }) {
           <li><b>고용24 훈련 키</b> <Mark ok={status.data.keys.WORK24_TRAINING_KEY} /></li>
           <li><b>공공데이터포털 키</b> <Mark ok={status.data.keys.DATA_GO_KR_KEY} no="없음(없어도 동작)" /></li>
         </ul>
+      )}
+
+      <h2>키워드 대기열</h2>
+      <p className="a-hint block">매주 월요일 오전 9시에 아래 시드로 구글 키워드 플래너를 조회해 채웁니다('대기'가 20개 이상이면 건너뜀). 매일 오전 7시에 점수가 가장 높은 '대기' 키워드로 글 1편을 써서 '검토 대기'로 저장합니다.</p>
+      <Loading state={queue} />
+      {queue.data && (
+        <>
+          <ul className="a-status">
+            <li><b>상태</b> {Object.entries(queue.data.counts).map(([k, n]) => `${k} ${n}`).join(" · ")}</li>
+            <li><b>시드</b> {queue.data.seeds.length ? queue.data.seeds.map((x) => x.active ? x.seed : `${x.seed}(꺼짐)`).join(", ") : "아직 없음(첫 수집 때 기본 시드가 들어갑니다)"}</li>
+          </ul>
+          {queue.data.waiting.length ? <SimpleTable head={["점수 순 대기 키워드", "월 검색", "상단 입찰가 상한", "점수"]}
+            rows={queue.data.waiting.map((k) => [k.keyword, k.avg_monthly_searches.toLocaleString(), `${k.bid_high.toLocaleString()}원`, Math.round(k.score).toLocaleString()])} />
+            : <p className="a-empty">대기 중인 키워드가 없습니다.</p>}
+        </>
       )}
     </section>
   );

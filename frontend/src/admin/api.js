@@ -32,6 +32,7 @@ async function call(method, path, body, raw) {
 export const login = (email, password) => call("POST", "/login", { email, password });
 export const logout = () => call("POST", "/logout");
 export const me = () => call("GET", "/me");
+export const keywordQueue = () => call("GET", "/keywords");
 
 export const listGuides = () => call("GET", "/guides").then((d) => d.items);
 export const getGuide = (slug) => call("GET", `/guides/${encodeURIComponent(slug)}`);

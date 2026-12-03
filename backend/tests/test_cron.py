@@ -53,3 +53,23 @@ def test_setup_problems_come_back_as_a_clear_message(admin, monkeypatch):
     monkeypatch.setattr(cron_router.keywords, "collect", not_configured)
     r = admin.client.get("/api/cron/keywords", headers={"Authorization": f"Bearer {SECRET}"})
     assert r.status_code == 503 and "GOOGLE_ADS_REFRESH_TOKEN" in r.json()["detail"]
+
+
+def test_queue_view_shows_seeds_counts_and_top_waiting(admin):
+    admin.use(CRON_SECRET=SECRET)
+    admin.store.add_seeds("jobmatch", ["실업급여", "중장년 일자리"])
+    admin.store.upsert_keywords("jobmatch", [
+        {"keyword": "실업급여 조건", "avg_monthly_searches": 900, "competition": "LOW", "bid_low": 1, "bid_high": 900, "score": 9.0, "seed": "실업급여"},
+        {"keyword": "드문 말", "avg_monthly_searches": 10, "competition": "LOW", "bid_low": 1, "bid_high": 1, "score": 1.0, "seed": "실업급여"},
+    ], min_searches=50)
+    assert admin.client.get("/api/cron/queue").status_code == 401
+    d = admin.client.get("/api/cron/queue", headers={"Authorization": f"Bearer {SECRET}"}).json()
+    assert d["counts"] == {"대기": 1, "작성중": 0, "발행됨": 0, "제외": 1}
+    assert [s["seed"] for s in d["seeds"]] == ["실업급여", "중장년 일자리"]
+    assert d["waiting"][0]["keyword"] == "실업급여 조건"
+
+
+def test_admin_sees_the_same_queue_view(owner):
+    owner.store.add_seeds("jobmatch", ["실업급여"])
+    d = owner.client.get("/api/admin/keywords").json()
+    assert d["seeds"][0]["seed"] == "실업급여" and d["counts"]["대기"] == 0

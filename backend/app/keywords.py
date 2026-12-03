@@ -59,6 +59,17 @@ def parse_ideas(data: dict, seed: str) -> list[dict]:
     return rows
 
 
+def queue_view(store, site: str, limit: int = 30) -> dict:
+    """시드 목록, 상태별 개수, 점수 상위 '대기' 키워드(관리자 화면과 cron 확인용)."""
+    return {
+        "seeds": store.list_seeds(site),
+        "counts": {s: store.count_keywords(site, s) for s in ("대기", "작성중", "발행됨", "제외")},
+        "waiting": [{k: r[k] for k in ("keyword", "avg_monthly_searches", "bid_high", "score", "seed")}
+                    for r in store.list_keywords(site, "대기", limit=limit)],
+        "written": [{k: r[k] for k in ("keyword", "post_id")} for r in store.list_keywords(site, "발행됨", limit=limit)],
+    }
+
+
 def ensure_default_seeds(store, site: str) -> None:
     mark = f"keyword_seeds_inited:{site}"
     if store.get_setting(mark):

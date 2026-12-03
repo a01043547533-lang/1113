@@ -210,6 +210,13 @@ async def publish(_: dict = Depends(auth.require_admin), store=Depends(get_store
     return {"deploy": await request_deploy(store, settings)}
 
 
+@router.get("/keywords")
+def keyword_queue(_: dict = Depends(auth.require_admin), store=Depends(get_store),
+                  settings: Settings = Depends(auth.require_configured)):
+    from app.keywords import queue_view
+    return queue_view(store, settings.KEYWORD_SITE or "jobmatch")
+
+
 @router.get("/status")
 def status(_: dict = Depends(auth.require_admin), store=Depends(get_store),
            settings: Settings = Depends(auth.require_configured)):
