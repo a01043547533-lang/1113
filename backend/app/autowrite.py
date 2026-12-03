@@ -22,6 +22,7 @@ from app.store import SLUG_RE, NotFound
 UNVERIFIED_MARK = "〔출처 확인 필요〕"
 MAX_ATTEMPTS = 2
 STALE_MINUTES = 30
+ROTATE_LAST = 3           # 최근 글 3편과 같은 시드에서 나온 키워드는 건너뛴다(시드 돌려 쓰기)
 TIME_BUDGET = 230          # 초. Vercel 함수 한도(300초) 안에 저장까지 끝내야 한다
 KST = ZoneInfo("Asia/Seoul")
 
@@ -263,7 +264,8 @@ def _free_slug(store, slug: str) -> str:
 async def write_one(store, settings: Settings) -> dict:
     site = settings.KEYWORD_SITE or "jobmatch"
     store.release_stale_claims(site, STALE_MINUTES)
-    kw = store.claim_keyword(site)
+    # 시드 돌려 쓰기: 점수 순으로만 고르면 입찰가 높은 시드(예: 조리기능사)의 비슷한 글이 며칠 연속 나온다
+    kw = store.claim_keyword(site, avoid_seeds=store.recent_written_seeds(site, ROTATE_LAST))
     if not kw:
         return {"written": False, "reason": "대기 중인 키워드가 없습니다."}
     keyword = kw["keyword"]

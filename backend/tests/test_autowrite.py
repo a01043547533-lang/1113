@@ -155,3 +155,41 @@ def test_ask_claude_uses_the_search_tools_that_return_citations():
     import inspect
     src = inspect.getsource(autowrite.ask_claude)
     assert "web_search_20250305" in src and "20260209" not in src
+
+
+def kw_row(name, score, seed):
+    return {"keyword": name, "avg_monthly_searches": 1000, "competition": "LOW", "bid_low": 0, "bid_high": 100,
+            "score": float(score), "seed": seed}
+
+
+def test_seed_rotation_skips_seeds_of_the_last_three_posts(monkeypatch):
+    store = MemoryStore()
+    store.upsert_keywords("jobmatch", [kw_row("조리 기능사", 90, "조리기능사"), kw_row("일식 조리 기능사", 80, "조리기능사"),
+                                       kw_row("실업급여 조건", 50, "실업급여"), kw_row("지게차 학원", 40, "지게차"),
+                                       kw_row("경비원 채용", 30, "경비원"), kw_row("국비 지원", 20, "국비")])
+    written = []
+
+    async def fake_ask(settings, keyword, recent):
+        written.append(keyword)
+        return blocks((DRAFT_HEAD.replace("unemployment-benefit-conditions", f"post-{len(written)}"), []), ("본문입니다.", []))
+
+    monkeypatch.setattr(autowrite, "ask_claude", fake_ask)
+    for _ in range(5):
+        asyncio.run(autowrite.write_one(store, settings()))
+    # 조리 → 실업급여 → 지게차 → 경비원 → (최근 3편: 실업급여·지게차·경비원) 조리 다시 가능
+    assert written == ["조리 기능사", "실업급여 조건", "지게차 학원", "경비원 채용", "일식 조리 기능사"]
+
+
+def test_rotation_falls_back_to_the_top_keyword_when_only_recent_seeds_are_waiting(monkeypatch):
+    store = MemoryStore()
+    store.upsert_keywords("jobmatch", [kw_row("조리 기능사", 90, "조리기능사"), kw_row("일식 조리 기능사", 80, "조리기능사")])
+    written = []
+
+    async def fake_ask(settings, keyword, recent):
+        written.append(keyword)
+        return blocks((DRAFT_HEAD.replace("unemployment-benefit-conditions", f"post-{len(written)}"), []), ("본문입니다.", []))
+
+    monkeypatch.setattr(autowrite, "ask_claude", fake_ask)
+    asyncio.run(autowrite.write_one(store, settings()))
+    asyncio.run(autowrite.write_one(store, settings()))
+    assert written == ["조리 기능사", "일식 조리 기능사"]      # 멈추지 않는다

@@ -184,14 +184,23 @@ class MemoryStore:
                 new += 1
         return new, updated
 
-    def claim_keyword(self, site: str) -> dict | None:
-        """'대기' 중 점수가 가장 높은 키워드를 '작성중'으로 바꿔 돌려준다. 없으면 None."""
-        rows = self.list_keywords(site, "대기", limit=1)
+    def claim_keyword(self, site: str, avoid_seeds: list[str] = ()) -> dict | None:
+        """'대기' 중 점수가 가장 높은 키워드를 '작성중'으로 바꿔 돌려준다. avoid_seeds 의 시드에서 나온 키워드는
+        다른 시드에 대기 키워드가 없을 때만 고른다. 없으면 None."""
+        rows = self.list_keywords(site, "대기")
         if not rows:
             return None
-        k = self.keywords[(site, rows[0]["keyword"])]
-        k.update(status="작성중", claimed_at=datetime.now(timezone.utc))
+        best = min(rows, key=lambda r: (r["seed"] in avoid_seeds, -r["score"], -r["avg_monthly_searches"], r["keyword"]))
+        k = self.keywords[(site, best["keyword"])]
+        self.claim_seq = getattr(self, "claim_seq", 0) + 1
+        k.update(status="작성중", claimed_at=datetime.now(timezone.utc), seq=self.claim_seq)
         return dict(k)
+
+    def recent_written_seeds(self, site: str, n: int) -> list[str]:
+        """최근에 글을 쓴(발행됨) 키워드 n 개의 시드(최근 순, 겹치면 하나만)."""
+        rows = sorted((k for (st, _), k in self.keywords.items() if st == site and k["status"] == "발행됨" and k.get("claimed_at")),
+                      key=lambda k: (k["claimed_at"], k.get("seq", 0)), reverse=True)[:n]
+        return list(dict.fromkeys(k["seed"] for k in rows))
 
     def set_keyword_status(self, site: str, keyword: str, status: str, post_id: str | None = None, attempts: int | None = None) -> None:
         k = self.keywords[(site, keyword)]
@@ -423,12 +432,19 @@ class PgStore:
             updated += len(got) - inserted
         return new, updated
 
-    def claim_keyword(self, site: str) -> dict | None:
+    def claim_keyword(self, site: str, avoid_seeds: list[str] = ()) -> dict | None:
+        # 피할 시드에서 나온 키워드를 뒤로 보낸다(다른 시드가 없으면 그래도 고른다). 빈 배열은 형식을 못 정해서 자리 값을 넣는다
         rows = self._run(
-            "UPDATE keyword_queue SET status = '작성중', claimed_at = now() "
+            "UPDATE keyword_queue SET status = '작성중', claimed_at = clock_timestamp() "
             "WHERE site = :site AND keyword = (SELECT keyword FROM keyword_queue WHERE site = :site AND status = '대기' "
-            "  ORDER BY score DESC, avg_monthly_searches DESC, keyword LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *", site=site)
+            "  ORDER BY (seed = ANY(CAST(:avoid AS text[]))), score DESC, avg_monthly_searches DESC, keyword "
+            "  LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *", site=site, avoid=list(avoid_seeds) or ["(없음)"])
         return self._kw(rows[0]) if rows else None
+
+    def recent_written_seeds(self, site: str, n: int) -> list[str]:
+        rows = self._run("SELECT seed FROM keyword_queue WHERE site = :site AND status = '발행됨' AND claimed_at IS NOT NULL "
+                         "ORDER BY claimed_at DESC, keyword LIMIT :n", site=site, n=n)
+        return list(dict.fromkeys(r["seed"] for r in rows))
 
     def set_keyword_status(self, site: str, keyword: str, status: str, post_id: str | None = None, attempts: int | None = None) -> None:
         self._run("UPDATE keyword_queue SET status = :status, post_id = COALESCE(CAST(:post_id AS text), post_id), "

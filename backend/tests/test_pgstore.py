@@ -168,3 +168,14 @@ def test_many_keywords_are_saved_in_batches(store):
     assert store.upsert_keywords("jobmatch", rows, min_searches=50) == (1200, 0)
     assert store.count_keywords("jobmatch", "제외") == 10 and store.count_keywords("jobmatch", "대기") == 1190
     assert store.upsert_keywords("jobmatch", rows[:600], min_searches=50) == (0, 600)
+
+
+def test_claim_avoids_recent_seeds_and_falls_back(store):
+    store.upsert_keywords("jobmatch", [dict(kw("조리 기능사", 900, 9.0), seed="조리기능사"), dict(kw("실업급여 조건", 900, 5.0), seed="실업급여")])
+    assert store.recent_written_seeds("jobmatch", 3) == []
+    got = store.claim_keyword("jobmatch", avoid_seeds=["조리기능사"])
+    assert got["keyword"] == "실업급여 조건"
+    store.set_keyword_status("jobmatch", "실업급여 조건", "발행됨")
+    assert store.recent_written_seeds("jobmatch", 3) == ["실업급여"]
+    assert store.claim_keyword("jobmatch", avoid_seeds=["조리기능사"])["keyword"] == "조리 기능사"   # 다른 시드가 없으면 1위
+    assert store.claim_keyword("jobmatch", avoid_seeds=[]) is None
