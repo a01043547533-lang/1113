@@ -36,7 +36,7 @@ const PAGES = [["privacy", "개인정보처리방침"], ["about", "소개"], ["c
 
 // 가이드 게시판: 한 쪽에 들어가는 글 수, '새 글' 표시를 붙이는 기간(처음 올린 날부터 며칠. 1 = 올린 당일만)
 const PER_PAGE = 15;
-const NEW_DAYS = 1;   // 올린 당일만
+const NEW_DAYS = 2;   // 올린 날과 다음 날
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ymd = (s) => { const [y, m, d] = s.split("-").map(Number); return `${y}년 ${m}월 ${d}일`; };
