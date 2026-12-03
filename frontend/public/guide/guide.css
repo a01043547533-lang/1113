@@ -147,7 +147,7 @@ html { overflow-x: clip; }
 .g-row { transition: background-color .12s ease; }
 .g-row:hover td { background: var(--mint-wash); }
 .g-row:hover .g-title strong { color: var(--teal-ink); }
-.g-new { display: inline-block; margin-right: 7px; padding: 1px 7px; border-radius: 6px; background: #d92d20; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.6; letter-spacing: 0; vertical-align: 2px; }
+.g-board .g-title .g-new { display: inline-block; margin-right: 8px; padding: 0 6px; border-radius: 5px; background: #e03127; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; letter-spacing: 0; vertical-align: 3px; }
 .g-pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin: 28px 0 0; }
 .g-pager a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 999px; color: var(--ink-2); font-size: 16px; text-decoration: none; font-variant-numeric: tabular-nums; }
 .g-pager a:hover { background: var(--surface-2); color: var(--ink); }
