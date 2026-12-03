@@ -161,3 +161,10 @@ def test_seeds_add_toggle_delete(store):
     assert [s["seed"] for s in store.list_seeds("jobmatch", active_only=True)] == ["중장년 일자리"]
     store.delete_seed("jobmatch", "중장년 일자리")
     assert [s["seed"] for s in store.list_seeds("jobmatch")] == ["실업급여"]
+
+
+def test_many_keywords_are_saved_in_batches(store):
+    rows = [kw(f"키워드 {i}", 40 + i, float(i)) for i in range(1200)]
+    assert store.upsert_keywords("jobmatch", rows, min_searches=50) == (1200, 0)
+    assert store.count_keywords("jobmatch", "제외") == 10 and store.count_keywords("jobmatch", "대기") == 1190
+    assert store.upsert_keywords("jobmatch", rows[:600], min_searches=50) == (0, 600)

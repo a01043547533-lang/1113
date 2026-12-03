@@ -400,21 +400,27 @@ class PgStore:
         return [self._kw(r) for r in rows]
 
     def upsert_keywords(self, site: str, rows: list[dict], min_searches: int = 0) -> tuple[int, int]:
+        """키워드가 수천 개라 한 줄씩 넣으면(줄마다 연결) Vercel 시간 한도를 넘는다. 500개씩 한 문장으로 넣는다."""
         new = updated = 0
-        for r in rows:
+        for start in range(0, len(rows), 500):
+            batch = rows[start:start + 500]
             got = self._run(
                 "INSERT INTO keyword_queue (site, keyword, avg_monthly_searches, competition, bid_low, bid_high, score, seed, status) "
-                "VALUES (:site, :keyword, :avg_monthly_searches, :competition, :bid_low, :bid_high, :score, :seed, "
-                "        CASE WHEN CAST(:avg_monthly_searches AS integer) >= CAST(:min AS integer) THEN '대기' ELSE '제외' END) "
+                "SELECT CAST(:site AS text), k, n, c, lo, hi, s, sd, "
+                "       CASE WHEN n >= CAST(:min AS integer) THEN '대기' ELSE '제외' END "
+                "FROM unnest(CAST(:k AS text[]), CAST(:n AS integer[]), CAST(:c AS text[]), CAST(:lo AS integer[]), "
+                "            CAST(:hi AS integer[]), CAST(:s AS numeric[]), CAST(:sd AS text[])) AS t(k, n, c, lo, hi, s, sd) "
                 "ON CONFLICT (site, keyword) DO UPDATE SET avg_monthly_searches = EXCLUDED.avg_monthly_searches, "
                 "  competition = EXCLUDED.competition, bid_low = EXCLUDED.bid_low, bid_high = EXCLUDED.bid_high, "
                 "  score = EXCLUDED.score, seed = EXCLUDED.seed, fetched_at = now() "
                 "RETURNING (xmax = 0) AS inserted",
-                site=site, keyword=r["keyword"], min=min_searches, **{k: r[k] for k in KEYWORD_NUMBERS})
-            if got and got[0]["inserted"]:
-                new += 1
-            else:
-                updated += 1
+                site=site, min=min_searches,
+                k=[r["keyword"] for r in batch], n=[int(r["avg_monthly_searches"]) for r in batch],
+                c=[r["competition"] for r in batch], lo=[int(r["bid_low"]) for r in batch], hi=[int(r["bid_high"]) for r in batch],
+                s=[str(r["score"]) for r in batch], sd=[r["seed"] for r in batch])
+            inserted = sum(1 for g in got if g["inserted"])
+            new += inserted
+            updated += len(got) - inserted
         return new, updated
 
     def claim_keyword(self, site: str) -> dict | None:
