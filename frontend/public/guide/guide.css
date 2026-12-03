@@ -163,3 +163,10 @@ html { overflow-x: clip; }
   .g-board .g-desc { -webkit-line-clamp: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .g-row { transition: none; } }
+
+/* 게시판 쪽만 폭을 넓힌다(글 본문은 읽기 좋은 720px 그대로) */
+main.g-wrap:has(.g-board-wrap) { max-width: 1000px; }
+@media (min-width: 900px) {
+  .g-board th.g-num, .g-board td.g-num { width: 76px; }
+  .g-board th.g-date, .g-board td.g-date { width: 140px; }
+}
