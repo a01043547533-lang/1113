@@ -223,3 +223,20 @@ p, li, dd { text-wrap: pretty; }
 .links .fav { background: var(--mint-wash); border-color: transparent; box-shadow: none; }
 .links .fav .site-mark { font-size: 18px; }
 .inst-mark { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-top: 2px; border-radius: 10px; background: var(--mint-wash); }
+
+/* ── 쓰기 편하게(2026-12-03) ───────────────────────────────────────────── */
+/* 탭 안에서 아래 묶음으로 바로 가는 단추 줄 */
+.jump { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 24px; }
+.jump-label { font-size: 15px; color: var(--ink-3); margin-right: 2px; }
+.jump-btn { min-height: 44px; padding: 8px 14px; border: 1px solid var(--hair); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.jump-btn:hover { border-color: var(--teal); }
+/* 바로 가기로 내려갔을 때 제목이 위쪽 고정 줄(메뉴 + 탭)에 가리지 않게 */
+.tab-panel .tab-title[id] { scroll-margin-top: 170px; }
+.band[hidden] { display: none; }
+/* 문장 안의 전화번호: 글자 크기는 그대로 두고 누르는 영역만 44px 로 넓힌다 */
+a[href^="tel:"]:not(.btn) { display: inline-block; padding-block: 12px; margin-block: -12px; }
+.foot-links a { padding-block: 11px; }
+/* 첫 화면 숫자 카드의 단위(개·건): 너무 작아 읽기 어려워 13px 아래로 내려가지 않게 */
+.tile-num small { font-size: max(13px, .38em); }
+/* 바로 가기 줄 바로 아래 첫 제목에는 구분선·윗여백을 넣지 않는다 */
+.tab-panel > div > .jump + .tab-title { margin-top: 4px; padding-top: 0; border-top: 0; }

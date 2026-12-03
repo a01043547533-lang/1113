@@ -677,11 +677,24 @@ function SeniorJobCard({ j }) {
 export function JobsTab({ senior, agencies, events, links, sido, saeil }) {
   const [shown, setShown] = useState(PAGE);
   const [agShown, setAgShown] = useState(6);
+  const [evShown, setEvShown] = useState(3);
   const jobs = senior?.items || [];
   const ags = agencies?.items || [];
   const items = events.items || [];
+  // 이 탭은 묶음이 여러 개라 길다. 맨 위에 묶음 이름을 단추로 늘어놓아 바로 내려갈 수 있게 한다.
+  const jumps = [
+    items.length > 0 && ["job-events", "채용행사"],
+    saeil?.count > 0 && ["saeil-centers", "새일센터"],
+    ags.length > 0 && ["job-agencies", "노인일자리 기관"],
+    ["job-links", "다른 사이트"],
+  ].filter(Boolean);
+  const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   return (
     <div>
+      <nav className="jump" aria-label="이 탭에서 바로 가기">
+        <span className="jump-label">아래로 바로 가기</span>
+        {jumps.map(([id, label]) => <button key={id} type="button" className="jump-btn" onClick={() => jump(id)}>{label}</button>)}
+      </nav>
       <h3 className="tab-title">{sido} 중장년 채용공고 <span className="count">{senior?.count ?? 0}건</span></h3>
       <p className="tab-note">
         지금 접수 중인 공고입니다. 지역은 회사 주소 기준이니 일하는 곳은 공고에서 확인하세요.
@@ -700,19 +713,20 @@ export function JobsTab({ senior, agencies, events, links, sido, saeil }) {
       <div className="cards">{jobs.slice(0, shown).map((j) => <SeniorJobCard key={j.id} j={j} />)}</div>
       <More total={jobs.length} shown={shown} onMore={() => setShown(shown + PAGE)} />
 
-      <h3 className="tab-title">가까운 채용행사·현장면접</h3>
+      <h3 className="tab-title" id="job-events">가까운 채용행사·현장면접 {items.length > 0 && <span className="count">{items.length}건</span>}</h3>
       <p className="tab-note">
         고용센터가 여는 현장면접과 취업박람회입니다{events.area ? ` (${events.area})` : ""}. 이력서를 가져가면 그 자리에서 면접을 봅니다.
       </p>
       {events.error && <Alert title="채용행사를 불러오지 못했어요.">아래 사이트에서 바로 찾아보세요.</Alert>}
       {!events.error && items.length === 0 && <p className="empty">지금 예정된 행사가 없어요.</p>}
-      <div className="events">{items.map((e) => <EventCard key={e.id} e={e} />)}</div>
+      <div className="events">{items.slice(0, evShown).map((e) => <EventCard key={e.id} e={e} />)}</div>
+      <More total={items.length} shown={evShown} onMore={() => setEvShown(evShown + PAGE)} />
 
       <SaeilCenters data={saeil} sido={sido} />
 
       {ags.length > 0 && (
         <>
-          <h3 className="tab-title">60세 이상: {sido} 노인일자리 기관 <span className="count">{ags.length}곳</span></h3>
+          <h3 className="tab-title" id="job-agencies">60세 이상: {sido} 노인일자리 기관 <span className="count">{ags.length}곳</span></h3>
           <p className="tab-note">시니어클럽과 노인복지관처럼 정부 노인일자리를 운영하는 곳입니다. 보통 60세 이상(사업에 따라 65세 이상)이 신청할 수 있어요.</p>
           <ul className="agencies">
             {ags.slice(0, agShown).map((a) => (
@@ -729,7 +743,7 @@ export function JobsTab({ senior, agencies, events, links, sido, saeil }) {
         </>
       )}
 
-      <h3 className="tab-title">다른 사이트에서 더 찾기</h3>
+      <h3 className="tab-title" id="job-links">다른 사이트에서 더 찾기</h3>
       <p className="tab-note">누르면 ‘{sido}’와 고른 분야로 검색한 화면이 열립니다.</p>
       <LinkGrid items={links.jobs} />
     </div>

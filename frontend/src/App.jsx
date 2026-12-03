@@ -419,7 +419,8 @@ export default function App() {
           </div>
         </section>
 
-        <section className="band" id="three" aria-labelledby="band-title">
+        {/* 사이트 소개 묶음: 검색 결과가 나온 뒤에는 같은 내용이 탭으로 이미 보이므로 감춘다(화면이 짧아진다) */}
+        <section className="band" id="three" aria-labelledby="band-title" hidden={!!data}>
           <span className="band-curve" aria-hidden="true" />
           <div className="wrap">
             <h2 id="band-title" className="band-title">한 번 고르면 세 가지를 같이 봅니다</h2>
