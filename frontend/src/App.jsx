@@ -490,7 +490,7 @@ export default function App() {
                 {GUIDES.slice(0, 6).map((g) => (
                   <li key={g.slug}>
                     <a href={`/guide/${g.slug}/`}>
-                      <strong>{isNewGuide(g.published) && <em className="hg-new">새 글</em>}{g.title}</strong>
+                      <strong>{g.title}{isNewGuide(g.published) && <em className="hg-new" role="img" aria-label="새 글" title="새 글">N</em>}</strong>
                       <span>{g.description}</span>
                     </a>
                   </li>

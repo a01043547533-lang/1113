@@ -137,9 +137,9 @@ html { overflow-x: clip; }
 .g-board th { padding: 11px 12px; font-size: 14px; font-weight: 500; color: var(--ink-3); text-align: left; border-bottom: 1px solid var(--hair); letter-spacing: 0; }
 .g-board td { padding: 0 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .g-board tbody tr:last-child td { border-bottom: 0; }
-.g-board th.g-num, .g-board td.g-num { width: 60px; padding-left: 18px; text-align: center; }
+.g-board th.g-num, .g-board td.g-num { width: 84px; padding-inline: 12px; text-align: center; }
 .g-board td.g-num { color: var(--ink-3); font-size: 15px; font-variant-numeric: tabular-nums; }
-.g-board th.g-date, .g-board td.g-date { width: 118px; padding-right: 18px; text-align: right; white-space: nowrap; }
+.g-board th.g-date, .g-board td.g-date { width: 150px; padding-inline: 12px; text-align: center; white-space: nowrap; }
 .g-board td.g-date { color: var(--ink-3); font-size: 14px; font-variant-numeric: tabular-nums; }
 .g-board .g-title a { display: block; padding: 16px 0; color: var(--ink); text-decoration: none; }
 .g-board .g-title strong { font-size: 17px; font-weight: 600; line-height: 1.45; letter-spacing: -0.02em; }
@@ -147,7 +147,7 @@ html { overflow-x: clip; }
 .g-row { transition: background-color .12s ease; }
 .g-row:hover td { background: var(--mint-wash); }
 .g-row:hover .g-title strong { color: var(--teal-ink); }
-.g-board .g-title .g-new { display: inline-block; margin-right: 8px; padding: 0 6px; border-radius: 5px; background: #e03127; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; letter-spacing: 0; vertical-align: 3px; }
+.g-board .g-title .g-new { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 7px; border-radius: 50%; background: #e03127; color: #fff; font-size: 11px; font-weight: 800; font-style: normal; line-height: 1; letter-spacing: 0; vertical-align: 2px; }
 .g-pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin: 28px 0 0; }
 .g-pager a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 999px; color: var(--ink-2); font-size: 16px; text-decoration: none; font-variant-numeric: tabular-nums; }
 .g-pager a:hover { background: var(--surface-2); color: var(--ink); }
@@ -158,7 +158,7 @@ html { overflow-x: clip; }
   .g-board thead { display: none; }
   .g-board .g-num { display: none; }
   .g-board td.g-title { padding-left: 20px; }
-  .g-board td.g-date { width: 96px; padding-right: 20px; font-size: 13px; vertical-align: top; padding-top: 19px; }
+  .g-board td.g-date { width: 104px; padding: 19px 20px 0 8px; text-align: right; font-size: 13px; vertical-align: top; }
   .g-board .g-title strong { font-size: 17px; }
   .g-board .g-desc { -webkit-line-clamp: 2; }
 }
@@ -167,6 +167,6 @@ html { overflow-x: clip; }
 /* 게시판 쪽만 폭을 넓힌다(글 본문은 읽기 좋은 720px 그대로) */
 main.g-wrap:has(.g-board-wrap) { max-width: 1000px; }
 @media (min-width: 900px) {
-  .g-board th.g-num, .g-board td.g-num { width: 76px; }
-  .g-board th.g-date, .g-board td.g-date { width: 140px; }
+  .g-board th.g-num, .g-board td.g-num { width: 92px; }
+  .g-board th.g-date, .g-board td.g-date { width: 168px; }
 }

@@ -234,7 +234,7 @@ test("오늘과 어제 올린 글에 새 글 표시가 붙고, 그제 글과 예
   await build({ outDir: out, site: SITE, guides: [old, yesterday, fresh], today: "2026-12-03" });
   const html = read(out, "guide/index.html");
   const rowOf = (slug) => html.split('<tr class="g-row').find((r) => r.includes(`/guide/${slug}/`));
-  assert.match(rowOf("fresh-post"), /class="g-new"[^>]*data-date="2026-12-02"[^>]*>새 글</);
+  assert.match(rowOf("fresh-post"), /class="g-new"[^>]*data-date="2026-12-02"[^>]*aria-label="새 글"[^>]*>N</);
   assert.ok(!rowOf("yesterday-post").includes("g-new"), "그제 글은 새 글 아님");
   assert.ok(!rowOf("old-post").includes("g-new"), "고친 날짜가 최근이어도 처음 올린 지 오래면 새 글 아님");
   assert.ok(html.includes('src="/guide/board.js"'), "날짜가 지나면 표시를 지우는 스크립트");
