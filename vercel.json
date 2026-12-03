@@ -85,6 +85,21 @@
           "value": "noindex, nofollow"
         }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<sub>.*)\\.vercel\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "crons": [
@@ -95,6 +110,19 @@
     {
       "path": "/api/cron/write",
       "schedule": "0 22 * * *"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.jobmatch50.biz"
+        }
+      ],
+      "destination": "https://jobmatch50.biz/:path*",
+      "permanent": true
     }
   ]
 }
