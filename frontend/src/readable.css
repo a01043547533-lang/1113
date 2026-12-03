@@ -257,7 +257,7 @@ a[href^="tel:"]:not(.btn) { display: inline-block; padding-block: 12px; margin-b
 @media (max-width: 640px) { .home-guides { padding-block: 48px; } .hg-list { grid-template-columns: minmax(0, 1fr); } .hg-list span { -webkit-line-clamp: 2; } }
 .results-actions { display: inline-flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
 
-/* '새 글' 표시: 처음 올린 지 7일 안 된 글. 빨간 바탕 흰 글씨로 눈에 띄게(대비 4.9:1) */
+/* '새 글' 표시: 오늘 올린 글만. 빨간 바탕 흰 글씨로 눈에 띄게(대비 4.9:1) */
 .hg-new { display: inline-block; margin-right: 8px; padding: 2px 9px; border-radius: 999px; background: #d92d20; color: #fff; font-size: 14px; font-weight: 700; font-style: normal; line-height: 1.5; letter-spacing: 0; vertical-align: 2px; }
 
 /* 위 메뉴 글자가 두 줄로 꺾이지 않게. 좁은 PC 화면(901~1100px)에서는 사이 간격을 줄인다 */

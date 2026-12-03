@@ -226,14 +226,16 @@ test("글이 15개 이하면 쪽 번호 줄과 2쪽을 만들지 않는다", asy
   assert.ok(!fs.existsSync(path.join(out, "guide/page")));
 });
 
-test("올린 지 7일 안 된 글에는 '새 글' 표시가 붙고, 지난 글에는 붙지 않는다", async () => {
+test("오늘 올린 글에만 새 글 표시가 붙고, 어제 글과 예전 글에는 붙지 않는다", async () => {
   const out = makeOut();
-  const fresh = guide({ meta: { slug: "fresh-post", title: "새로 쓴 글", published: "2026-12-01", updated: "2026-12-01" } });
+  const fresh = guide({ meta: { slug: "fresh-post", title: "새로 쓴 글", published: "2026-12-03", updated: "2026-12-03" } });
+  const yesterday = guide({ meta: { slug: "yesterday-post", title: "어제 글", published: "2026-12-02", updated: "2026-12-02" } });
   const old = guide({ meta: { slug: "old-post", title: "예전 글", published: "2026-11-01", updated: "2026-11-30" } });
-  await build({ outDir: out, site: SITE, guides: [old, fresh], today: "2026-12-03" });
+  await build({ outDir: out, site: SITE, guides: [old, yesterday, fresh], today: "2026-12-03" });
   const html = read(out, "guide/index.html");
   const rowOf = (slug) => html.split('<tr class="g-row').find((r) => r.includes(`/guide/${slug}/`));
-  assert.match(rowOf("fresh-post"), /class="g-new"[^>]*data-date="2026-12-01"[^>]*>새 글</);
+  assert.match(rowOf("fresh-post"), /class="g-new"[^>]*data-date="2026-12-03"[^>]*>새 글</);
+  assert.ok(!rowOf("yesterday-post").includes("g-new"), "어제 글은 새 글 아님");
   assert.ok(!rowOf("old-post").includes("g-new"), "고친 날짜가 최근이어도 처음 올린 지 오래면 새 글 아님");
   assert.ok(html.includes('src="/guide/board.js"'), "날짜가 지나면 표시를 지우는 스크립트");
 });

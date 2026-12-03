@@ -34,9 +34,9 @@ const ROBOTS_EXTRA_FILE = path.join(ROOT, "content", "robots-extra.txt");
 // 필수 페이지: 바닥글과 sitemap 에 이 순서로 들어간다
 const PAGES = [["privacy", "개인정보처리방침"], ["about", "소개"], ["contact", "문의"]];
 
-// 가이드 게시판: 한 쪽에 들어가는 글 수, '새 글' 표시를 붙이는 기간(처음 올린 날부터 며칠)
+// 가이드 게시판: 한 쪽에 들어가는 글 수, '새 글' 표시를 붙이는 기간(처음 올린 날부터 며칠. 1 = 올린 당일만)
 const PER_PAGE = 15;
-const NEW_DAYS = 7;
+const NEW_DAYS = 1;   // 올린 당일만
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ymd = (s) => { const [y, m, d] = s.split("-").map(Number); return `${y}년 ${m}월 ${d}일`; };

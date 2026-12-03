@@ -98,8 +98,8 @@ const FAQ = [
 const GUIDES = (() => {
   try { return JSON.parse(document.getElementById("guides-data")?.textContent || "[]"); } catch { return []; }
 })();
-// 처음 올린 지 7일이 안 된 글에 '새 글' 표시(가이드 게시판과 같은 기준, 한국 시간 자정 기준)
-const isNewGuide = (published) => !!published && Date.now() - Date.parse(`${published}T00:00:00+09:00`) < 7 * 864e5;
+// 오늘(한국 시간) 올린 글에만 새 글 표시(가이드 게시판과 같은 기준)
+const isNewGuide = (published) => !!published && (() => { const d = Date.now() - Date.parse(`${published}T00:00:00+09:00`); return d >= 0 && d < 864e5; })();
 
 const TABS = [
   ["trainings", "국비 교육", "sky"],
