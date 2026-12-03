@@ -114,14 +114,14 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "www.jobmatch50.biz"
         }
       ],
-      "destination": "https://jobmatch50.biz/:path*",
+      "destination": "https://jobmatch50.biz/$1",
       "permanent": true
     }
   ]
