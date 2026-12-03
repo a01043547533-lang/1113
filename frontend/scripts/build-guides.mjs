@@ -34,8 +34,17 @@ const ROBOTS_EXTRA_FILE = path.join(ROOT, "content", "robots-extra.txt");
 // 필수 페이지: 바닥글과 sitemap 에 이 순서로 들어간다
 const PAGES = [["privacy", "개인정보처리방침"], ["about", "소개"], ["contact", "문의"]];
 
+// 가이드 게시판: 한 쪽에 들어가는 글 수, '새 글' 표시를 붙이는 기간(처음 올린 날부터 며칠)
+const PER_PAGE = 15;
+const NEW_DAYS = 7;
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ymd = (s) => { const [y, m, d] = s.split("-").map(Number); return `${y}년 ${m}월 ${d}일`; };
+const dotDate = (s) => s.replaceAll("-", ".");
+// 한국 시간 기준 오늘(YYYY-MM-DD)
+const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const daysSince = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 864e5);
+const isNew = (g, today) => { const d = daysSince(g.meta.published, today); return d >= 0 && d < NEW_DAYS; };
 
 // --- 로 둘러싼 맨 위 정보와 본문을 나눈다
 function splitFront(file) {
@@ -52,6 +61,42 @@ function splitFront(file) {
 
 function sortGuides(guides) {
   return [...guides].sort((a, b) => a.meta.order - b.meta.order || b.meta.published.localeCompare(a.meta.published));
+}
+
+// 게시판 순서: 처음 올린 날이 최근인 글이 위. 같은 날이면 관리자가 정한 순서, 그다음 주소.
+function newestFirst(guides) {
+  return [...guides].sort((a, b) => b.meta.published.localeCompare(a.meta.published) || a.meta.order - b.meta.order || a.meta.slug.localeCompare(b.meta.slug));
+}
+
+const pageUrl = (n) => (n === 1 ? "/guide/" : `/guide/page/${n}/`);
+
+// 쪽 번호 줄: 이전 · 1 2 3 … · 다음 (한 번에 최대 10쪽까지 보인다)
+function pager(cur, total) {
+  if (total <= 1) return "";
+  const start = Math.max(1, Math.min(cur - 4, total - 9));
+  const end = Math.min(total, start + 9);
+  const nums = [];
+  for (let n = start; n <= end; n++) {
+    nums.push(n === cur
+      ? `<a href="${pageUrl(n)}" aria-current="page">${n}</a>`
+      : `<a href="${pageUrl(n)}" aria-label="${n}쪽">${n}</a>`);
+  }
+  const prev = cur > 1 ? `<a class="g-pg-step" href="${pageUrl(cur - 1)}">‹ 이전</a>` : "";
+  const next = cur < total ? `<a class="g-pg-step" href="${pageUrl(cur + 1)}">다음 ›</a>` : "";
+  return `<nav class="g-pager" aria-label="쪽 번호">${prev}${nums.join("")}${next}</nav>`;
+}
+
+// 게시판 한 쪽: 번호 · 제목(새 글 표시) · 작성일
+function boardHtml(slice, { cur, total, count, startNo, today }) {
+  const tr = slice.map((g, i) => `<tr class="g-row"><td class="g-num">${startNo - i}</td><td class="g-title"><a href="/guide/${g.meta.slug}/">${isNew(g, today) ? `<span class="g-new" data-date="${g.meta.published}">새 글</span>` : ""}${esc(g.meta.title)}</a></td><td class="g-date"><time datetime="${g.meta.published}">${dotDate(g.meta.published)}</time></td></tr>`).join("\n");
+  return `<section class="g-list g-board-wrap"><h1>재취업 가이드</h1><p class="g-lead">공공 데이터를 직접 모아 분석하고, 공식 누리집에서 확인한 내용만 씁니다. 글마다 출처와 확인한 날짜를 적어 둡니다.</p>
+<p class="g-count">전체 <strong>${count}</strong>편${total > 1 ? ` · ${cur}/${total}쪽` : ""}</p>
+<table class="g-board"><caption class="g-sr">재취업 가이드 글 목록${total > 1 ? ` ${cur}쪽` : ""}</caption>
+<thead><tr><th scope="col" class="g-num">번호</th><th scope="col">제목</th><th scope="col" class="g-date">작성일</th></tr></thead>
+<tbody>
+${tr}
+</tbody></table>
+${pager(cur, total)}</section>`;
 }
 
 // 글 파일(content/guides/*.md)에서 안내 글을 읽는다
@@ -71,7 +116,7 @@ export function loadGuidesFromFiles(dir = GUIDES_DIR) {
 // 본문 변환(HTML 은 실행하지 않고 글자로, 위험한 주소는 링크로 만들지 않음)은 관리자 미리보기와 같은 함수를 쓴다
 export const md = renderMarkdown;
 
-function page(site, { title, description, urlPath, body, jsonld, type = "article" }) {
+function page(site, { title, description, urlPath, body, jsonld, type = "article", scripts = [] }) {
   return `<!doctype html>
 <html lang="ko">
 <head>
@@ -97,12 +142,12 @@ function page(site, { title, description, urlPath, body, jsonld, type = "article
 <link rel="alternate" type="application/rss+xml" title="${NAME} 가이드" href="${site}/rss.xml" />
 <script src="/hit.js" defer></script>
 <script src="/guide/share.js" defer></script>
-${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>\n` : ""}</head>
+${scripts.map((s) => `<script src="${s}" defer></script>\n`).join("")}${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>\n` : ""}</head>
 <body>
 <header class="g-nav">
   <div class="g-wrap g-nav-in">
     <a class="g-logo" href="/"><span class="g-bars" aria-hidden="true"><i></i><i></i><i></i></span>재취업 길잡이<sup>50+</sup></a>
-    <nav aria-label="주요 메뉴"><a href="/guide/">가이드</a><a class="g-btn" href="/#search">내 조건으로 찾기</a></nav>
+    <nav aria-label="주요 메뉴"><a href="/guide/">재취업 가이드</a><a class="g-btn" href="/#search">내 조건으로 찾기</a></nav>
   </div>
 </header>
 <main class="g-wrap">
@@ -127,7 +172,7 @@ function articleHtml(g, all) {
     ? `<aside class="g-cta"><p>이 글의 내용을 내 지역·관심 분야로 바로 확인해 보세요.</p><a class="g-btn lg" href="${esc(meta.cta_url)}">${esc(meta.cta_label || "내 조건으로 찾기")} →</a></aside>`
     : "";
   return `<article class="g-article">
-  <p class="g-crumb"><a href="/guide/">가이드</a></p>
+  <p class="g-crumb"><a href="/guide/">재취업 가이드</a></p>
   <h1>${esc(meta.title)}</h1>
   <p class="g-meta">${OPERATOR.team} · ${meta.updated !== meta.published ? `${ymd(meta.updated)} 고침 (처음 ${ymd(meta.published)})` : `${ymd(meta.published)}`}</p>
   <div class="g-body">
@@ -145,7 +190,7 @@ function write(file, text) {
 }
 
 // outDir(vite 가 만든 dist)에 안내 글·필수 페이지·robots·sitemap·rss 를 만든다
-export async function build({ outDir, site = DEFAULT_SITE, guides, pagesDir = PAGES_DIR }) {
+export async function build({ outDir, site = DEFAULT_SITE, guides, pagesDir = PAGES_DIR, today = kstToday() }) {
   if (!fs.existsSync(outDir)) throw new Error(`${outDir} 가 없습니다. vite build 를 먼저 하세요`);
   site = site.replace(/\/$/, "");
   guides = sortGuides(guides);
@@ -165,12 +210,16 @@ export async function build({ outDir, site = DEFAULT_SITE, guides, pagesDir = PA
   }
 
   // 글이 하나도 없으면 빈 목록 페이지를 만들지 않는다(애드센스 심사에서 '빈 페이지'로 보일 수 있음)
-  if (guides.length) {
-    const list = guides.map((g) => `<li><a href="/guide/${g.meta.slug}/"><strong>${esc(g.meta.title)}</strong><span>${esc(g.meta.description)}</span><em>${ymd(g.meta.updated)}</em></a></li>`).join("");
-    write(path.join(outDir, "guide", "index.html"), page(site, {
-      title: `재취업 가이드 | ${NAME}`, type: "website", urlPath: "/guide/",
+  // 게시판 모양: 한 쪽에 PER_PAGE 개씩. 1쪽은 /guide/, 2쪽부터 /guide/page/2/
+  const board = newestFirst(guides);
+  const totalPages = Math.ceil(board.length / PER_PAGE);
+  for (let cur = 1; cur <= totalPages; cur++) {
+    const slice = board.slice((cur - 1) * PER_PAGE, cur * PER_PAGE);
+    const urlPath = pageUrl(cur);
+    write(path.join(outDir, ...urlPath.split("/").filter(Boolean), "index.html"), page(site, {
+      title: `재취업 가이드${cur > 1 ? ` ${cur}쪽` : ""} | ${NAME}`, type: "website", urlPath, scripts: ["/guide/board.js"],
       description: "50세 이상 재취업에 필요한 자격증·국비 교육·취업 지원 기관 정보를 공공 데이터로 분석하고 정리한 글입니다.",
-      body: `<section class="g-list"><h1>재취업 가이드</h1><p class="g-lead">공공 데이터를 직접 모아 분석하고, 공식 누리집에서 확인한 내용만 씁니다. 글마다 출처와 확인한 날짜를 적어 둡니다.</p><ul>${list}</ul></section>`,
+      body: boardHtml(slice, { cur, total: totalPages, count: board.length, startNo: board.length - (cur - 1) * PER_PAGE, today }),
     }));
   }
 
@@ -274,7 +323,7 @@ ${items}
     // 첫 화면에 가이드 목록을 심는다: 화면(React)이 이 자료로 '재취업 가이드' 묶음을 그리고,
     // 자바스크립트를 돌리지 않는 로봇이 읽는 요약(noscript)에도 글마다 링크를 넣는다.
     if (!index.includes('id="guides-data"')) {
-      const data = JSON.stringify(guides.map((g) => ({ slug: g.meta.slug, title: g.meta.title, description: g.meta.description, updated: g.meta.updated }))).replace(/</g, "\\u003c");
+      const data = JSON.stringify(board.map((g) => ({ slug: g.meta.slug, title: g.meta.title, description: g.meta.description, published: g.meta.published, updated: g.meta.updated }))).replace(/</g, "\\u003c");
       index = index.replace("</body>", () => `<script id="guides-data" type="application/json">${data}</script>
 </body>`);
       const links = guides.map((g) => `<li><a href="/guide/${g.meta.slug}/">${esc(g.meta.title)}</a></li>`).join("\n");

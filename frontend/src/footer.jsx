@@ -147,7 +147,7 @@ export default function Footer({ onSearch, onArea, statusApi }) {
               <li>
                 <a className="fi" href="/guide/">
                   <span className="fi-icon"><Icon name="book" size={16} /></span>
-                  <span className="fi-text"><span className="fi-title">가이드</span><span className="fi-sub">공공 데이터로 분석한 재취업 정보</span></span>
+                  <span className="fi-text"><span className="fi-title">재취업 가이드</span><span className="fi-sub">공공 데이터로 분석한 재취업 정보</span></span>
                 </a>
               </li>
               <li>

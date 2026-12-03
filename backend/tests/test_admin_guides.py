@@ -54,7 +54,7 @@ def test_existing_slug_is_not_overwritten(owner, deploys):
     assert owner.client.get(f"{G}/my-guide").json()["title"] == "제목"
 
 
-@pytest.mark.parametrize("slug", ["한글", "Abc-def", "a b c", "-abc", "abc-", "ab", "a--b", "a" * 81, "a/b"])
+@pytest.mark.parametrize("slug", ["한글", "Abc-def", "a b c", "-abc", "abc-", "ab", "a--b", "a" * 81, "a/b", "page"])
 def test_bad_slug_is_422(owner, deploys, slug):
     assert owner.client.post(G, json=body(slug=slug)).status_code == 422
 

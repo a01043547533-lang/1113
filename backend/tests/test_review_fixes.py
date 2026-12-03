@@ -88,7 +88,8 @@ def test_visits_are_not_recorded_without_a_secret_to_mix_in(admin):
 
 
 @pytest.mark.parametrize("path, stored", [("/guide/my-post", "/guide/my-post/"), ("/guide", "/guide/"), ("/privacy", "/privacy/"),
-                                          ("/about", "/about/"), ("/", "/")])
+                                          ("/about", "/about/"), ("/", "/"),
+                                          ("/guide/page/2", "/guide/page/2/"), ("/guide/page/12/", "/guide/page/12/")])
 def test_path_without_trailing_slash_is_counted_as_the_same_page(path, stored):
     assert visits.clean_path(path) == stored
 

@@ -99,6 +99,8 @@ def clean_guide(body: GuideIn) -> dict:
     problems = []
     if not (3 <= len(g["slug"]) <= 80 and SLUG_RE.match(g["slug"])):
         problems.append("주소는 영문 소문자·숫자·붙임표(-)로 3~80자여야 합니다. 예: forklift-license-guide")
+    elif g["slug"] == "page":   # /guide/page/2/ 는 가이드 게시판 2쪽 주소라 글 주소로 쓰지 않는다
+        problems.append("'page' 는 가이드 게시판 쪽 번호 주소라 쓸 수 없습니다. 다른 주소를 적어 주세요.")
     if not g["title"]:
         problems.append("제목을 적어 주세요.")
     if len(g["title"]) > 200:

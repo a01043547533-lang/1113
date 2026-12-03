@@ -22,8 +22,8 @@ MAX_PER_VISITOR = 200          # 한 방문자가 하루에 남길 수 있는 �
 MAX_PER_DAY = 5000             # 사이트 전체가 하루에 남길 수 있는 줄 수
 MAX_BODY = 2048                # /api/hit 요청 본문 크기(바이트)
 
-ALLOWED_PATH = re.compile(r"^/($|guide/([a-z0-9-]+/)?$|(privacy|about|contact)/$)")
-NO_SLASH = re.compile(r"^/(guide(/[a-z0-9-]+)?|privacy|about|contact)$")
+ALLOWED_PATH = re.compile(r"^/($|guide/([a-z0-9-]+/|page/[0-9]{1,4}/)?$|(privacy|about|contact)/$)")
+NO_SLASH = re.compile(r"^/(guide(/[a-z0-9-]+|/page/[0-9]{1,4})?|privacy|about|contact)$")
 BOT_RE = re.compile(r"bot|crawl|spider|preview|headless", re.I)
 KEYWORD_PARAMS = ("query", "q", "wd")
 

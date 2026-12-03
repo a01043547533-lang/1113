@@ -193,3 +193,62 @@ test("가이드 글 끝에 공유 단추가 있다", async () => {
   const html = read(await built(), "guide/sample-guide/index.html");
   assert.ok(html.includes('class="g-share"'));
 });
+
+// 게시판: 20편을 만들어 한 쪽에 15개씩 나뉘는지 본다
+const many = (n) => Array.from({ length: n }, (_, i) => guide({
+  meta: { slug: `post-${String(i + 1).padStart(2, "0")}`, title: `글 ${i + 1}`, published: `2026-11-${String(i + 1).padStart(2, "0")}`, updated: `2026-11-${String(i + 1).padStart(2, "0")}`, order: 99 },
+}));
+const rows = (html) => (html.match(/<tr class="g-row/g) || []).length;
+
+test("가이드 목록은 게시판 모양이고 한 쪽에 15개씩, 새 글이 위에 온다", async () => {
+  const out = makeOut();
+  await build({ outDir: out, site: SITE, guides: many(20), today: "2026-12-03" });
+  const p1 = read(out, "guide/index.html");
+  const p2 = read(out, "guide/page/2/index.html");
+  assert.equal(rows(p1), 15);
+  assert.equal(rows(p2), 5);
+  assert.ok(p1.indexOf("/guide/post-20/") < p1.indexOf("/guide/post-19/"), "최신 글이 맨 위");
+  assert.ok(p1.includes("<th") && p1.includes("번호") && p1.includes("제목") && p1.includes("작성일"));
+  assert.match(p1, /<td class="g-num">20<\/td>/);
+  assert.match(p2, /<td class="g-num">1<\/td>/);
+  assert.ok(p1.includes('href="/guide/page/2/"'), "1쪽에 2쪽 링크");
+  assert.ok(p2.includes('href="/guide/"'), "2쪽에 1쪽 링크");
+  assert.match(p1, /aria-current="page"[^>]*>1</);
+  assert.match(p2, new RegExp(`<link rel="canonical" href="${SITE}/guide/page/2/"`));
+  assert.ok(!fs.existsSync(path.join(out, "guide/page/3")), "없는 쪽은 만들지 않는다");
+});
+
+test("글이 15개 이하면 쪽 번호 줄과 2쪽을 만들지 않는다", async () => {
+  const out = makeOut();
+  await build({ outDir: out, site: SITE, guides: many(15), today: "2026-12-03" });
+  assert.equal(rows(read(out, "guide/index.html")), 15);
+  assert.ok(!read(out, "guide/index.html").includes("g-pager"));
+  assert.ok(!fs.existsSync(path.join(out, "guide/page")));
+});
+
+test("올린 지 7일 안 된 글에는 '새 글' 표시가 붙고, 지난 글에는 붙지 않는다", async () => {
+  const out = makeOut();
+  const fresh = guide({ meta: { slug: "fresh-post", title: "새로 쓴 글", published: "2026-12-01", updated: "2026-12-01" } });
+  const old = guide({ meta: { slug: "old-post", title: "예전 글", published: "2026-11-01", updated: "2026-11-30" } });
+  await build({ outDir: out, site: SITE, guides: [old, fresh], today: "2026-12-03" });
+  const html = read(out, "guide/index.html");
+  const rowOf = (slug) => html.split('<tr class="g-row').find((r) => r.includes(`/guide/${slug}/`));
+  assert.match(rowOf("fresh-post"), /class="g-new"[^>]*data-date="2026-12-01"[^>]*>새 글</);
+  assert.ok(!rowOf("old-post").includes("g-new"), "고친 날짜가 최근이어도 처음 올린 지 오래면 새 글 아님");
+  assert.ok(html.includes('src="/guide/board.js"'), "날짜가 지나면 표시를 지우는 스크립트");
+});
+
+test("첫 화면 가이드 자료는 최신 글이 먼저이고 처음 올린 날짜가 있다", async () => {
+  const out = makeOut();
+  await build({ outDir: out, site: SITE, guides: many(3), today: "2026-12-03" });
+  const data = JSON.parse(read(out, "index.html").match(/<script id="guides-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(data.map((g) => g.slug), ["post-03", "post-02", "post-01"]);
+  assert.equal(data[0].published, "2026-11-03");
+});
+
+test("메뉴와 글 위 길잡이 이름이 '재취업 가이드'다", async () => {
+  const out = await built();
+  for (const p of ["guide/index.html", "guide/sample-guide/index.html"]) {
+    assert.ok(read(out, p).includes('<a href="/guide/">재취업 가이드</a>'), p);
+  }
+});

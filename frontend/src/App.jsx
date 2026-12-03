@@ -98,6 +98,8 @@ const FAQ = [
 const GUIDES = (() => {
   try { return JSON.parse(document.getElementById("guides-data")?.textContent || "[]"); } catch { return []; }
 })();
+// 처음 올린 지 7일이 안 된 글에 '새 글' 표시(가이드 게시판과 같은 기준, 한국 시간 자정 기준)
+const isNewGuide = (published) => !!published && Date.now() - Date.parse(`${published}T00:00:00+09:00`) < 7 * 864e5;
 
 const TABS = [
   ["trainings", "국비 교육", "sky"],
@@ -262,7 +264,7 @@ export default function App() {
             <button type="button" onClick={() => openArea("exams")}>자격증 시험</button>
             <button type="button" onClick={() => openArea("jobs")}>채용 · 알바</button>
             <a href="#apply">신청·접수</a>
-            <a href="/guide/">가이드</a>
+            <a href="/guide/">재취업 가이드</a>
             <a href="#faq">자주 묻는 질문</a>
           </nav>
           {/* 휴대폰(900px 이하)에서는 위 메뉴가 숨겨져서, 같은 메뉴를 펼쳐 보는 버튼 */}
@@ -286,7 +288,7 @@ export default function App() {
               <button type="button" onClick={() => menuGo(() => openArea("exams"))}>자격증 시험</button>
               <button type="button" onClick={() => menuGo(() => openArea("jobs"))}>채용 · 알바</button>
               <a href="#apply" onClick={() => setMenuOpen(false)}>신청·접수</a>
-              <a href="/guide/">가이드</a>
+              <a href="/guide/">재취업 가이드</a>
               <a href="#faq" onClick={() => setMenuOpen(false)}>자주 묻는 질문</a>
             </div>
           </nav>
@@ -489,7 +491,7 @@ export default function App() {
                 {GUIDES.slice(0, 6).map((g) => (
                   <li key={g.slug}>
                     <a href={`/guide/${g.slug}/`}>
-                      <strong>{g.title}</strong>
+                      <strong>{isNewGuide(g.published) && <em className="hg-new">새 글</em>}{g.title}</strong>
                       <span>{g.description}</span>
                     </a>
                   </li>
