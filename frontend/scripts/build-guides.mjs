@@ -89,7 +89,7 @@ function pager(cur, total) {
 // 게시판 한 쪽: 번호 · 제목(새 글 표시) · 작성일
 function boardHtml(slice, { cur, total, count, startNo, today }) {
   const tr = slice.map((g, i) => `<tr class="g-row"><td class="g-num">${startNo - i}</td><td class="g-title"><a href="/guide/${g.meta.slug}/"><strong>${esc(g.meta.title)}</strong>${isNew(g, today) ? `<span class="g-new" data-date="${g.meta.published}" role="img" aria-label="새 글" title="새 글">N</span>` : ""}<span class="g-desc">${esc(g.meta.description)}</span></a></td><td class="g-date"><time datetime="${g.meta.published}">${dotDate(g.meta.published)}</time></td></tr>`).join("\n");
-  return `<section class="g-list g-board-wrap"><h1>재취업 가이드</h1><p class="g-lead">공공 데이터를 직접 모아 분석하고, 공식 누리집에서 확인한 내용만 씁니다. 글마다 출처와 확인한 날짜를 적어 둡니다.</p>
+  return `<section class="g-list g-board-wrap"><h1>재취업 가이드${cur > 1 ? ` ${cur}쪽` : ""}</h1><p class="g-lead">공공 데이터를 직접 모아 분석하고, 공식 누리집에서 확인한 내용만 씁니다. 글마다 출처와 확인한 날짜를 적어 둡니다.</p>
 <p class="g-count">전체 <strong>${count}</strong>편${total > 1 ? ` · ${cur}/${total}쪽` : ""}</p>
 <table class="g-board"><caption class="g-sr">재취업 가이드 글 목록${total > 1 ? ` ${cur}쪽` : ""}</caption>
 <thead><tr><th scope="col" class="g-num">번호</th><th scope="col">제목</th><th scope="col" class="g-date">작성일</th></tr></thead>

@@ -29,7 +29,7 @@
 .fl-name { font-size: 15px; }
 .fl-name em { font-size: 14px; }
 .fl-time { font-size: 15px; }
-.foot-cols h3 { font-size: 15px; }
+.foot-cols .foot-h { font-size: 15px; }
 .foot-cols ul { font-size: 17px; }
 .foot-sub { font-size: 15px; }
 .foot-bottom { font-size: 15px; }
@@ -71,7 +71,7 @@
   .fl-name { font-size: 16px; }
   .fl-name em { font-size: 15px; }
   .fl-time, .fresh-tools, .fresh-more, .link-btn.sm { font-size: 16px; }
-  .foot-cols h3 { font-size: 16px; }
+  .foot-cols .foot-h { font-size: 16px; }
   .foot-sub, .foot-bottom { font-size: 16px; }
   .row { grid-template-columns: 76px minmax(0, 1fr); font-size: 17px; }
   .tab-note { font-size: 16px; }
@@ -87,7 +87,7 @@
 .foot .fl-name { font-size: 13px; }
 .foot .fl-name em { font-size: 12px; }
 .foot .fl-time { font-size: 13px; }
-.foot-cols h3 { font-size: 13px; }
+.foot-cols .foot-h { font-size: 13px; }
 .foot-cols ul { font-size: 15px; }
 .foot-sub { font-size: 13px; }
 .foot-num { font-size: 20px; }
@@ -98,7 +98,7 @@
   .foot .fresh-tools, .foot .link-btn.sm, .foot .fl-time { font-size: 14px; }
   .foot .fl-name { font-size: 14px; }
   .foot .fl-name em { font-size: 13px; }
-  .foot-cols h3 { font-size: 14px; }
+  .foot-cols .foot-h { font-size: 14px; }
   .foot-cols ul { font-size: 15px; }
   .foot-sub, .foot-bottom { font-size: 14px; }
 }
@@ -121,7 +121,7 @@
 
 /* ---------- 바닥 네 칸: 모든 항목을 '아이콘 + 제목 + 한 줄 설명'으로 같은 모양 ---------- */
 .foot-cols { gap: 32px 40px; padding-block: 40px 32px; }
-.foot-cols h3 { font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: 0; margin-bottom: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.foot-cols .foot-h { font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: 0; margin-bottom: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .foot-cols ul { gap: 2px; font-size: 15px; }
 .foot-cols li { min-height: 0; display: block; }
 .foot .fi { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: start; width: 100%; min-height: 52px; padding: 8px 6px 8px 0; border-radius: 10px; color: var(--ink); text-decoration: none; text-align: left; background: none; border: 0; font: inherit; }
@@ -251,7 +251,7 @@ a[href^="tel:"]:not(.btn) { display: inline-block; padding-block: 12px; margin-b
 .hg-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .hg-list a { display: grid; gap: 8px; align-content: start; height: 100%; padding: 20px; border: 1px solid var(--hair); border-radius: var(--r); background: var(--surface); color: var(--ink); text-decoration: none; }
 .hg-list a:hover { border-color: var(--teal); }
-.hg-list strong { font-size: 19px; font-weight: 650; line-height: 1.45; letter-spacing: -0.02em; text-wrap: pretty; }
+.hg-list h3 { font-family: var(--font); font-size: 19px; font-weight: 650; line-height: 1.45; letter-spacing: -0.02em; text-wrap: pretty; }
 .hg-list span { color: var(--ink-2); font-size: 16px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 @media (max-width: 1000px) { .hg-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .home-guides { padding-block: 48px; } .hg-list { grid-template-columns: minmax(0, 1fr); } .hg-list span { -webkit-line-clamp: 2; } }
@@ -265,3 +265,10 @@ a[href^="tel:"]:not(.btn) { display: inline-block; padding-block: 12px; margin-b
 @media (min-width: 901px) and (max-width: 1100px) { .nav-links { gap: 14px; } }
 @media (min-width: 901px) and (max-width: 1000px) { .nav-links { gap: 9px; } }
 .hg-new, .g-new { white-space: nowrap; }
+
+/* ── 제목 구조 정리 ─────────────────────────────────────────
+   첫 화면 h1 위 작은 줄(무슨 사이트인지), 결과 묶음 제목(h2), 바닥글 묶음 이름(제목 태그 아님) */
+.hero-kicker { display: block; margin-bottom: 14px; font-family: var(--font); font-size: clamp(17px, 1.5vw, 20px); font-weight: 650; line-height: 1.4; letter-spacing: 0; color: var(--teal-ink); }
+.results-q { font-weight: 400; }
+.results-q .results-word { font-family: var(--font); font-size: 16px; letter-spacing: 0; }
+.foot-cols .foot-h { font-family: var(--head); text-wrap: balance; }

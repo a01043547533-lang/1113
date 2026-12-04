@@ -254,3 +254,27 @@ test("메뉴와 글 위 길잡이 이름이 '재취업 가이드'다", async () 
     assert.ok(read(out, p).includes('<a href="/guide/">재취업 가이드</a>'), p);
   }
 });
+
+// ── 제목 구조(h1 하나, h2 → h3 순서) ───────────────────────────────────────────
+const headings = (html) => [...html.matchAll(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/g)].map((m) => [Number(m[1]), m[2].replace(/<[^>]+>/g, "").trim()]);
+
+test("만들어진 모든 페이지에 h1 이 하나뿐이고 제목 단계를 건너뛰지 않는다", async () => {
+  const out = makeOut();
+  const body = "# 본문에 잘못 쓴 큰 제목\n\n글입니다.\n\n## 둘째\n\n### 셋째\n\n글입니다.";
+  await build({ outDir: out, site: SITE, guides: [guide({ body }), ...many(20)], today: "2026-12-03" });
+  const pages = ["guide/index.html", "guide/page/2/index.html", "guide/sample-guide/index.html", "privacy/index.html", "about/index.html", "contact/index.html", "404.html"];
+  for (const p of pages) {
+    const hs = headings(read(out, p));
+    assert.equal(hs.filter(([l]) => l === 1).length, 1, `${p}: h1 은 하나`);
+    assert.equal(hs[0][0], 1, `${p}: 첫 제목이 h1`);
+    let prev = 1;
+    for (const [l, t] of hs.slice(1)) { assert.ok(l <= prev + 1, `${p}: h${prev} 다음에 h${l} (${t})`); prev = l; }
+  }
+});
+
+test("게시판 2쪽부터는 h1 에 쪽 번호가 붙어 쪽마다 제목이 다르다", async () => {
+  const out = makeOut();
+  await build({ outDir: out, site: SITE, guides: many(20), today: "2026-12-03" });
+  assert.equal(headings(read(out, "guide/index.html"))[0][1], "재취업 가이드");
+  assert.equal(headings(read(out, "guide/page/2/index.html"))[0][1], "재취업 가이드 2쪽");
+});

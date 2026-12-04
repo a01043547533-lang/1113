@@ -124,7 +124,7 @@ li.open .chev { transform: rotate(-135deg) translate(-3px, -3px); }
 .cal { display: grid; align-content: start; text-align: center; border-radius: 14px; overflow: hidden; border: 1px solid var(--hair); height: fit-content; background: var(--surface); box-shadow: var(--shadow); }
 .cal-m { background: var(--sun-bg); color: var(--sun-ink); font-size: 13px; font-weight: 650; padding: 3px 0; }
 .cal-d { font-size: 28px; font-weight: 650; line-height: 1.3; padding: 4px 0 6px; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.event h3 { font-size: 19px; line-height: 1.45; font-weight: 650; letter-spacing: -0.025em; }
+.event h4 { font-family: var(--head); text-wrap: balance; font-size: 19px; line-height: 1.45; font-weight: 650; letter-spacing: -0.025em; }
 .event dl { margin: 12px 0 0; display: grid; gap: 6px; }
 .event .row { grid-template-columns: 80px minmax(0, 1fr); }
 .event a[href^="tel"] { color: var(--link); font-weight: 600; }
@@ -163,7 +163,7 @@ li.open .chev { transform: rotate(-135deg) translate(-3px, -3px); }
 /* 중장년 채용공고 · 노인일자리 기관 */
 .badges { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .pill.green { background: var(--leaf-bg); color: var(--leaf-ink); }
-.card.job h3 { font-size: 19px; }
+.card.job h4 { font-size: 19px; }
 .agencies { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .agencies li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--hair); border-radius: var(--r); }
 .agencies li > div { min-width: 0; }

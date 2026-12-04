@@ -49,5 +49,10 @@ export function renderMarkdown(text) {
     // marked 는 굵은 글씨가 따옴표·괄호·% 로 끝나고 바로 한글이 붙으면(**“…”**입니다) 별표를 그대로 내보낸다.
     // 그래서 굵은 글씨는 먼저 자리 표시로 바꿔 두고, 변환이 끝난 뒤 <strong> 으로 바꾼다.
     .replace(/\*\*([^*\n]+?)\*\*/g, `${BOLD_OPEN}$1${BOLD_CLOSE}`);
-  return marked.parse(source).replaceAll(BOLD_OPEN, "<strong>").replaceAll(BOLD_CLOSE, "</strong>");
+  // 제목 단계: 페이지의 h1 은 글 제목 하나뿐이어야 한다. 본문에 '# 제목'을 썼으면 본문 제목을 모두 한 단계씩 내린다(# → h2, ## → h3).
+  const tokens = marked.lexer(source);
+  const heads = [];
+  marked.walkTokens(tokens, (t) => { if (t.type === "heading") heads.push(t); });
+  if (heads.some((t) => t.depth === 1)) heads.forEach((t) => { t.depth = Math.min(6, t.depth + 1); });
+  return marked.parser(tokens).replaceAll(BOLD_OPEN, "<strong>").replaceAll(BOLD_CLOSE, "</strong>");
 }

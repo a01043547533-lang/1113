@@ -297,7 +297,7 @@ export default function App() {
       <main>
         <section className="hero">
           <div className="wrap hero-copy">
-            <h1 className="hero-title">배우고, 취득하고, 다시 일하기</h1>
+            <h1 className="hero-title"><span className="hero-kicker">50세 이상 재취업 정보</span>배우고, 취득하고, 다시 일하기</h1>
             <p className="hero-sub">
               사는 곳과 관심 분야를 고르면 국비 교육, 자격증 시험, 중장년 채용공고를 한 화면에서 봅니다.
             </p>
@@ -376,13 +376,14 @@ export default function App() {
 
         <div ref={resultsRef} className="results-anchor" aria-live="polite">
           {data && (
-            <section className="results wrap" aria-label="찾은 결과">
+            <section className="results wrap" aria-labelledby="results-title">
               <div className="results-head">
-                <p className="results-q">
+                <h2 className="results-q" id="results-title">
                   <strong>{data.query.sido}</strong>
                   <span aria-hidden="true">·</span>
                   <strong>{data.query.preset}</strong>
-                </p>
+                  <span className="results-word">찾은 결과</span>
+                </h2>
                 <span className="results-actions">
                   <button type="button" className="link-btn" onClick={share}>{copied ? "주소를 복사했어요" : "공유하기"}</button>
                   <button type="button" className="link-btn" onClick={toSearch}>조건 바꾸기</button>
@@ -490,7 +491,7 @@ export default function App() {
                 {GUIDES.slice(0, 6).map((g) => (
                   <li key={g.slug}>
                     <a href={`/guide/${g.slug}/`}>
-                      <strong>{g.title}{isNewGuide(g.published) && <em className="hg-new" role="img" aria-label="새 글" title="새 글">N</em>}</strong>
+                      <h3>{g.title}{isNewGuide(g.published) && <em className="hg-new" role="img" aria-label="새 글" title="새 글">N</em>}</h3>
                       <span>{g.description}</span>
                     </a>
                   </li>

@@ -295,7 +295,7 @@ button, input, select { font: inherit; color: inherit; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
 .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--teal-ink); background: var(--mint-wash); padding: 3px 10px; border-radius: 6px; }
 .due { font-size: 15px; color: var(--ink-3); font-weight: 500; font-variant-numeric: tabular-nums; }
-.card h3 { font-family: var(--font); font-size: 20px; line-height: 1.45; font-weight: 650; letter-spacing: -0.025em; }
+.card h4 { text-wrap: balance; font-family: var(--font); font-size: 20px; line-height: 1.45; font-weight: 650; letter-spacing: -0.025em; }
 .org { margin-top: 2px; color: var(--ink-3); font-size: 16px; }
 .card dl { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 7px; }
 .row { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; font-size: 16px; }

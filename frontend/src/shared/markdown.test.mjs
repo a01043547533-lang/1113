@@ -32,3 +32,9 @@ test("가운데·오른쪽 정렬 표에서도 이름표가 붙는다", () => {
   const html = renderMarkdown("| 종목 | 건수 |\n|---|---:|\n| 전기 | 10 |");
   assert.match(html, /<td[^>]*data-label="건수"[^>]*>10<\/td>/);
 });
+
+test("본문에 '# 제목'을 쓰면 본문 제목이 한 단계씩 내려가 페이지의 h1 이 하나로 남는다", () => {
+  const html = renderMarkdown("# 큰 제목\n\n## 중간\n\n### 작은");
+  assert.ok(!html.includes("<h1"), html);
+  assert.ok(html.includes("<h2>큰 제목</h2>") && html.includes("<h3>중간</h3>") && html.includes("<h4>작은</h4>"), html);
+});

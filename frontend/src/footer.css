@@ -36,7 +36,7 @@
 
 /* 네 칸 링크 */
 .foot-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; padding-block: 44px 36px; }
-.foot-cols h3 { font-size: 14px; font-weight: 650; color: var(--ink-3); letter-spacing: .02em; margin-bottom: 12px; }
+.foot-cols .foot-h { font-size: 14px; font-weight: 650; color: var(--ink-3); letter-spacing: .02em; margin-bottom: 12px; }
 .foot-cols ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 16px; }
 .foot-cols a, .foot-cols button {
   display: inline-grid; color: var(--ink); text-decoration: none; background: none; border: 0; padding: 0;

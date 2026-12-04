@@ -133,7 +133,7 @@ export default function Footer({ onSearch, onArea, statusApi }) {
 
         <div className="foot-cols">
           <nav aria-labelledby="fc-1">
-            <h3 id="fc-1">둘러보기</h3>
+            <p className="foot-h" id="fc-1">둘러보기</p>
             <ul>
               {[["trainings", "book", "국비 교육", "내일배움카드 과정"], ["exams", "cert", "자격증 시험", "일정 · 응시료 · 시험장"],
                 ["jobs", "work", "채용 · 알바", "중장년 공고 · 현장면접"]].map(([tab, icon, t, sub]) => (
@@ -159,7 +159,7 @@ export default function Footer({ onSearch, onArea, statusApi }) {
             </ul>
           </nav>
           <nav aria-labelledby="fc-2">
-            <h3 id="fc-2">공식 사이트</h3>
+            <p className="foot-h" id="fc-2">공식 사이트</p>
             <ul>
               {OFFICIAL.map(([n, url, sub, icon]) => (
                 <li key={n}>
@@ -172,7 +172,7 @@ export default function Footer({ onSearch, onArea, statusApi }) {
             </ul>
           </nav>
           <div aria-labelledby="fc-3">
-            <h3 id="fc-3">전화 상담</h3>
+            <p className="foot-h" id="fc-3">전화 상담</p>
             <ul>
               {PHONES.map(([n, num, sub]) => (
                 <li key={n}>
@@ -188,7 +188,7 @@ export default function Footer({ onSearch, onArea, statusApi }) {
             </ul>
           </div>
           <div aria-labelledby="fc-4">
-            <h3 id="fc-4">운영</h3>
+            <p className="foot-h" id="fc-4">운영</p>
             <ul>
               <li>
                 <div className="fi">

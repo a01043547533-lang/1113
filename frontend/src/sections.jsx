@@ -389,7 +389,7 @@ function TrainingCard({ t }) {
           <span className="due">{t.days_until_start === 0 ? "오늘 개강" : `${t.days_until_start}일 뒤 개강`}</span>
         )}
       </div>
-      <h3>{t.title}</h3>
+      <h4>{t.title}</h4>
       <p className="org">{t.institution || "훈련기관 미상"}</p>
       <dl>
         <Row label="기간">
@@ -626,7 +626,7 @@ function EventCard({ e }) {
           <span className="due">{e.days_left === 0 ? "오늘" : `${e.days_left}일 뒤`}{e.time ? ` · ${e.time}` : ""}</span>
           {e.senior && <span className="pill">중장년 대상</span>}
         </div>
-        <h3>{e.title}</h3>
+        <h4>{e.title}</h4>
         {e.host && e.host !== e.title && <p className="org">{e.host}</p>}
         <dl>
           {e.companies && <Row label="참여 기업">{e.companies.length > 90 ? e.companies.slice(0, 90).trim() + "…" : e.companies}</Row>}
@@ -656,7 +656,7 @@ function SeniorJobCard({ j }) {
           {j.senior_pref && <span className="pill green">50세 이상 우대</span>}
         </span>
       </div>
-      <h3>{j.title}</h3>
+      <h4>{j.title}</h4>
       <p className="org">{j.company}</p>
       <dl>
         {j.place_hint && <Row label="근무 동네">{j.place_hint}</Row>}
