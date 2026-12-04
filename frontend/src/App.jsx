@@ -297,7 +297,7 @@ export default function App() {
       <main>
         <section className="hero">
           <div className="wrap hero-copy">
-            <h1 className="hero-title"><span className="hero-kicker">50세 이상 재취업 정보</span>배우고, 취득하고, 다시 일하기</h1>
+            <h1 className="hero-title"><span className="hero-kicker">50대·60대 재취업 정보</span>배우고, 취득하고, 다시 일하기</h1>
             <p className="hero-sub">
               사는 곳과 관심 분야를 고르면 국비 교육, 자격증 시험, 중장년 채용공고를 한 화면에서 봅니다.
             </p>
