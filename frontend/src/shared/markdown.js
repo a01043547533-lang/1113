@@ -25,7 +25,13 @@ renderer.link = (href, title, text) => {
   // 바깥 링크는 새 창으로
   return /^https?:\/\//i.test(href) ? html.replace("<a ", '<a target="_blank" rel="noopener" ') : html;
 };
-renderer.image = (href, title, text) => (SAFE_IMAGE.test(href || "") ? baseImage(href, title, text) : esc(text || ""));
+// 사이트 안 안내 글 사진(/guide/img/…)은 모두 960×540 으로 맞춰 올린다 → 크기를 적어 두어 글이 밀리지 않게 하고, 화면에 올 때 불러온다.
+const GUIDE_PHOTO = /^\/guide\/img\//;
+renderer.image = (href, title, text) => {
+  if (!SAFE_IMAGE.test(href || "")) return esc(text || "");
+  const html = baseImage(href, title, text);
+  return GUIDE_PHOTO.test(href) ? html.replace("<img ", '<img width="960" height="540" loading="lazy" decoding="async" ') : html;
+};
 // 표: 좁은 화면에서도 읽을 수 있게 내보낸다.
 //   - 칸(td)마다 그 열의 머리글을 data-label 로 붙인다 → 휴대폰에서는 한 줄을 '머리글: 값' 묶음(카드)으로 보여 줄 수 있다
 //   - 열이 4개 이상이면 table-cards 표시를 붙인다(열이 적은 표는 그대로 표로 보여도 화면에 들어간다)

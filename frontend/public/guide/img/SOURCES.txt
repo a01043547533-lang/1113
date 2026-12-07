@@ -1,0 +1,6 @@
+Openverse(api.openverse.org)에서 license=cc0,pdm 조건으로 찾은 사진. 960x540으로 잘라 저장. 받은 날 2026-12-07.
+
+senior-hands.jpg | CC0 | rawpixel | Free old man holding walking | https://www.rawpixel.com/image/5921519/photo-image-public-domain-shirt-hands
+senior-walk.jpg | CC0 | rawpixel | Free old couple holding hand | https://www.rawpixel.com/image/5924659/photo-image-public-domain-hands-women
+pension-piggy.jpg | CC0 | stocksnap | Piggy Bank | https://stocksnap.io/photo/piggy-bank-ZLEVSWFWZC
+pension-planner.jpg | CC0 | rawpixel | Free open calendar pen photo | https://www.rawpixel.com/image/5912649/image-paper-book-public-domain

@@ -50,6 +50,7 @@ p, li { text-wrap: pretty; }
 .g-body blockquote p { margin: 0; }
 .g-body blockquote p + p { margin-top: 8px; }
 .g-body hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }
+.g-body img { display: block; max-width: 100%; height: auto; margin: 22px 0; border-radius: var(--r-sm); }
 .table-wrap { overflow-x: auto; margin: 18px 0; border: 1px solid var(--hair); border-radius: var(--r-sm); }
 .g-body table { border-collapse: collapse; width: 100%; font-size: 17px; line-height: 1.55; font-variant-numeric: tabular-nums; }
 .g-body th, .g-body td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
