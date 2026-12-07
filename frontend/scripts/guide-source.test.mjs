@@ -123,3 +123,19 @@ test("DB 에 닿지 못하면 글 없이 넘어가지 않고 오류를 낸다(�
   const broken = { query: async () => { throw new Error("connection refused"); } };
   await assert.rejects(loadGuides({ db: broken, filesDir: filesDir() }), /connection refused/);
 });
+
+test("글 파일의 판 번호(revision)를 올리면 본문만 한 번 다시 넣고, 그 뒤 관리자 수정은 덮지 않는다", async () => {
+  const db = await seededDb();
+  await insert(db, "from-file", { title: "관리자가 고친 제목", body_md: "옛 본문" });
+  const dir = filesDir();
+  const file = path.join(dir, "from-file.md");
+  // 판 번호가 없으면 그대로
+  assert.equal((await loadGuides({ db, filesDir: dir }))[0].body, "옛 본문");
+  fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("order: 1", "order: 1\nrevision: 2"));
+  const [g] = await loadGuides({ db, filesDir: dir });
+  assert.equal(g.body, "from-file 본문");
+  assert.equal(g.meta.title, "관리자가 고친 제목");
+  // 같은 판은 다시 넣지 않는다
+  await db.query("UPDATE guides SET body_md = '관리자가 다시 고침' WHERE slug = 'from-file'");
+  assert.equal((await loadGuides({ db, filesDir: dir }))[0].body, "관리자가 다시 고침");
+});

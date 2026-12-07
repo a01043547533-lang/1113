@@ -5,6 +5,8 @@
 // 글 파일은 파일마다 DB 에 딱 한 번 들어간다(settings 표의 'seeded:<주소>' 표시).
 // 그래서 저장소에 글 파일을 새로 더하면 다음 빌드에서 그 글만 들어가고,
 // 한 번 들어간 글은 관리자 페이지가 주인이라 고치거나 내리거나 지워도 글 파일로 덮이거나 되살아나지 않는다.
+// 예외: 글 파일 머리에 'revision: 2' 처럼 판 번호를 올려 적으면, 그 판을 아직 반영하지 않은 DB 에 본문만 한 번 다시 넣는다
+// ('seeded:<주소>:r2' 표시). 저장소에서 글 본문을 고쳐 내보낼 때 쓴다. 판 번호를 적지 않은 글은 예전과 같다.
 // DB 에 닿지 못하면 오류를 내어 빌드를 실패시킨다 → Vercel 은 이전 배포를 그대로 둔다(글이 사라진 채 배포되지 않음).
 import fs from "node:fs";
 import path from "node:path";
@@ -41,6 +43,16 @@ export async function loadGuides({ db, filesDir }) {
     }
     // 'seeded' 는 예전 방식(한 번에 모두 넣고 표시 하나)의 표시. 언제 처음 넣었는지 알 수 있게 남겨 둔다.
     await db.query("INSERT INTO settings (key, value) VALUES ('seeded', $1) ON CONFLICT (key) DO NOTHING", [now]);
+  }
+
+  // 판 번호(revision)를 올린 글 파일: 그 판을 아직 넣지 않았으면 본문만 글 파일 것으로 바꾼다(제목·상태·날짜는 그대로)
+  for (const g of loadGuidesFromFiles(filesDir)) {
+    const rev = Number(g.meta.revision || 1);
+    if (!Number.isInteger(rev) || rev < 2) continue;
+    const key = `seeded:${g.meta.slug}:r${rev}`;
+    if (done.has(key)) continue;
+    await db.query("UPDATE guides SET body_md = $2 WHERE slug = $1", [g.meta.slug, g.body.trim()]);
+    await db.query("INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING", [key, new Date().toISOString()]);
   }
 
   // 날짜는 DB 에서 글자열로 바꿔 받는다(자바스크립트 Date 로 받으면 시간대 때문에 하루가 밀릴 수 있다)
