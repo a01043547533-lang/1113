@@ -5,6 +5,7 @@ published: 2026-12-01
 order: 2
 cta_label: 우리 지역 관련 자격증과 시험장 보기
 cta_url: /#search
+revision: 2
 ---
 
 같은 자격증이라도 **어디에 사느냐에 따라 쓸모가 다릅니다.** 공장이 많은 곳, 항구가 있는 곳, 산이 많은 곳마다 필요한 기술이 다르기 때문입니다. 재취업 길잡이는 한국산업인력공단이 공개하는 **거주지별 기술자격 접수 현황**을 직접 모아, 시·도마다 어떤 기능사를 많이 접수하는지 비교했습니다.
@@ -79,5 +80,5 @@ cta_url: /#search
 
 ## 출처
 
-- 한국산업인력공단 [Q-Net](https://www.q-net.or.kr) 공개 API ‘거주지별 기술자격 시험 접수 현황’(InquiryExameeAbdSVC), 2025년 기능사. 재취업 길잡이가 직접 받아 합산했습니다.
+- [한국산업인력공단](https://www.hrdkorea.or.kr) [Q-Net](https://www.q-net.or.kr) 공개 API ‘거주지별 기술자격 시험 접수 현황’(InquiryExameeAbdSVC), 2025년 기능사. 재취업 길잡이가 직접 받아 합산했습니다.
 - 종목별 분야 분류: Q-Net 국가자격 종목 목록 API

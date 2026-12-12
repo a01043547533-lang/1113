@@ -90,11 +90,13 @@ function buildTiles(hl) {
       big: ok(jb) ? n(jb.open) : "—", unit: "건", sub: ok(jb) && jb.kinds?.[0] ? `가장 많은 일: ${jb.kinds[0].name} ${n(jb.kinds[0].count)}건` : "전국 기준" },
     { tab: "jobs", kind: "light", h: 74, icon: "pin", label: "다가오는 채용행사",
       big: ok(ev) ? n(ev.count) : "—", unit: "건", sub: ok(ev) && ev.next ? `${cut(ev.next.title, 18)} · ${md(ev.next.date)}` : "고용센터 현장면접·박람회" },
-  ];
+  ].map((t, i) => ({ ...t, has: [ok(sc), pcs.length > 0, !!age, ok(jb), ok(ev)][i] }));
 }
 
 export function HeroTiles({ hl, loading, onOpen }) {
-  const tiles = buildTiles(hl);
+  // 다 불러온 뒤 숫자가 없는 카드(기관 API 점검·오류)는 '—' 로 남기지 않고 뺀다. 불러오는 동안에는 자리를 지킨다.
+  const tiles = buildTiles(hl).filter((t) => loading || t.has);
+  if (!loading && tiles.length === 0) return null;
   return (
     <div className={"tiles-wrap" + (loading ? " is-loading" : "")}>
       <div className="tiles">
