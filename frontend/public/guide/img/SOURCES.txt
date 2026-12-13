@@ -14,3 +14,5 @@ irp-jar.jpg | CC0 | rawpixel | None | https://www.rawpixel.com/image/5942877/fre
 irp-calculator.jpg | CC0 | rawpixel | Free calculator working desk image | https://www.rawpixel.com/image/5912338/image-background-public-domain-note (2026-12-10)
 poly-welding.jpg | CC0 | rawpixel | person welding metal workshop | https://www.rawpixel.com/image/3304168/free-photo-image-welding-ammunition-blowtorch (2026-12-11)
 poly-grinder.jpg | CC0 | rawpixel | Industrial sparks flying workshop | https://www.rawpixel.com/image/9658227/welding (2026-12-11)
+guard-cctv.jpg | CC0 | wordpress | A security camera mounted on a wall | https://wordpress.org/photos/photo/35367d57ac/ (2026-12-13)
+guard-apartments.jpg | CC0 | stocksnap | Buildings Lights | https://stocksnap.io/photo/buildings-lights-F1NE3A6KUQ (2026-12-13)
