@@ -1,4 +1,4 @@
-"""여성새로일하기센터·한국폴리텍대학: 시·도와 관심 분야에 맞춰 골라 준다.
+"""여성경력온센터(옛 여성새로일하기센터·새일센터)·한국폴리텍대학: 시·도와 관심 분야에 맞춰 골라 준다.
 
 목록은 data/institutions.json (python -m app.build_institutions 로 공식 누리집에서 받아 둠).
 안내 문구의 사실(대상·지원 내용·대표 전화)은 2026-11-30 각 공식 누리집에서 확인했다.
@@ -46,7 +46,8 @@ def _map(name: str) -> str:
 
 def saeil_centers(sido: str) -> dict:
     d = load()
-    items = [{**c, "map_url": _map(c["name"])} for c in d["saeil"] if c["sido"] == sido]
+    # 2026-12-01 새일센터 → 여성경력온센터로 이름이 바뀌었다. 지도 검색이 새 이름을 아직 모를 수 있어 옛 이름(former_name)이 있으면 그것으로 찾는다.
+    items = [{**c, "map_url": _map(c.get("former_name") or c["name"])} for c in d["saeil"] if c["sido"] == sido]
     return {"count": len(items), "items": items, "built": d["built"],
             "links": {"home": SAEIL_HOME, "find": SAEIL_FIND, "edu": SAEIL_EDU}, "phone": "1544-1199"}
 

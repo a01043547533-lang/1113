@@ -2,112 +2,120 @@
  "built": "2026-11-30",
  "saeil": [
   {
-   "name": "강릉새일센터",
+   "name": "강릉여성경력온센터",
    "phone": "033-643-1148",
    "address": "강원특별자치도 강릉시 강릉대로 317, 한국빌딩 3층 (포남동)",
    "sido": "강원",
    "sigungu": "강릉시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.gnwomen.kr"
+   "url": "http://www.gnwomen.kr",
+   "former_name": "강릉새일센터"
   },
   {
-   "name": "동해새일센터",
+   "name": "동해여성경력온센터",
    "phone": "033-533-6077",
    "address": "강원특별자치도 동해시 발한로 182, (발한동)",
    "sido": "강원",
    "sigungu": "동해시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.dhywca.or.kr/"
+   "url": "http://www.dhywca.or.kr/",
+   "former_name": "동해새일센터"
   },
   {
-   "name": "삼척새일센터",
+   "name": "삼척여성경력온센터",
    "phone": "033-570-4083~7",
    "address": "강원특별자치도 삼척시 청석로 3길 16-41",
    "sido": "강원",
    "sigungu": "삼척시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.samcheok.go.kr/specialty/00465/02143.web"
+   "url": "https://www.samcheok.go.kr/specialty/00465/02143.web",
+   "former_name": "삼척새일센터"
   },
   {
-   "name": "속초새일센터",
+   "name": "속초여성경력온센터",
    "phone": "033-633-2564",
    "address": "강원특별자치도 속초시 농공단지1길 4 (대포동) 2층",
    "sido": "강원",
    "sigungu": "속초시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://sokchocci.korcham.net/front/user/main.do"
+   "url": "http://sokchocci.korcham.net/front/user/main.do",
+   "former_name": "속초새일센터"
   },
   {
-   "name": "양양새일센터",
+   "name": "양양여성경력온센터",
    "phone": "033-670-2967",
    "address": "강원특별자치도 양양군 양양읍 서문2길 17 양양군가족센터 3층",
    "sido": "강원",
    "sigungu": "양양군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.yangyang.go.kr/gw/portal/yyc_partinfo_women_yy"
+   "url": "https://www.yangyang.go.kr/gw/portal/yyc_partinfo_women_yy",
+   "former_name": "양양새일센터"
   },
   {
-   "name": "영월새일센터",
+   "name": "영월여성경력온센터",
    "phone": "033-370-2656",
    "address": "강원특별자치도 영월군 영월읍 단종로 8, 영월고용복지+센터",
    "sido": "강원",
    "sigungu": "영월군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.yw.go.kr/"
+   "url": "http://www.yw.go.kr/",
+   "former_name": "영월새일센터"
   },
   {
-   "name": "원주새일센터",
+   "name": "원주여성경력온센터",
    "phone": "033-748-3131",
    "address": "강원특별자치도 원주시 서원대로 서원대로383 2층 고용복지플러스센터",
    "sido": "강원",
    "sigungu": "원주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.wseill.kr"
+   "url": "http://www.wseill.kr",
+   "former_name": "원주새일센터"
   },
   {
-   "name": "정선새일센터",
+   "name": "정선여성경력온센터",
    "phone": "033-560-2777",
    "address": "강원특별자치도 정선군 정선읍 애산로 25 지번 : 애산리 605-13",
    "sido": "강원",
    "sigungu": "정선군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "직업교육훈련"
    ],
-   "url": "https://jeongseon.go.kr/portal/partinfo/edu_employment/womansaeil"
+   "url": "https://jeongseon.go.kr/portal/partinfo/edu_employment/womansaeil",
+   "former_name": "정선새일센터"
   },
   {
-   "name": "강원광역새일센터",
+   "name": "강원광역여성경력온센터",
    "phone": "033-256-9642",
    "address": "강원특별자치도 춘천시 금강로 45 (요선동) 기업은행빌딩 4층",
    "sido": "강원",
@@ -116,1195 +124,1280 @@
     "경력단절예방",
     "창업"
    ],
-   "url": "http://www.gwep.or.kr/"
+   "url": "http://www.gwep.or.kr/",
+   "former_name": "강원광역새일센터"
   },
   {
-   "name": "춘천새일센터",
+   "name": "춘천여성경력온센터",
    "phone": "033-243-6474",
    "address": "강원특별자치도 춘천시 외솔길 25, (석사동 111-6)",
    "sido": "강원",
    "sigungu": "춘천시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "https://www.ccwomen.or.kr"
+   "url": "https://www.ccwomen.or.kr",
+   "former_name": "춘천새일센터"
   },
   {
-   "name": "고양MICE새일센터",
+   "name": "고양MICE여성경력온센터",
    "phone": "031-979-8555",
    "address": "경기도 고양시 덕양구 고양대로 1415 (성사동) 창조？신캠퍼스 성사 A802-3호",
    "sido": "경기",
    "sigungu": "고양시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "직업교육훈련"
    ],
-   "url": "http://www.kycenter.or.kr/"
+   "url": "http://www.kycenter.or.kr/",
+   "former_name": "고양MICE새일센터"
   },
   {
-   "name": "고양새일센터",
+   "name": "고양여성경력온센터",
    "phone": "031-912-8555",
    "address": "경기도 고양시 일산서구 강성로 247 명진프라자 8~9층",
    "sido": "경기",
    "sigungu": "고양시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.kycenter.or.kr/"
+   "url": "http://www.kycenter.or.kr/",
+   "former_name": "고양새일센터"
   },
   {
-   "name": "광명새일센터",
+   "name": "광명여성경력온센터",
    "phone": "02-2680-6773",
    "address": "경기도 광명시 오리로366번길 6-0 광명시여성비전센터",
    "sido": "경기",
    "sigungu": "광명시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://woman.gm.go.kr/www/index.do"
+   "url": "https://woman.gm.go.kr/www/index.do",
+   "former_name": "광명새일센터"
   },
   {
-   "name": "구리새일센터",
+   "name": "구리여성경력온센터",
    "phone": "031-550-8331",
    "address": "경기도 구리시 아차산로 453-1 여성행복센터 행복동 1층",
    "sido": "경기",
    "sigungu": "구리시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.guri.go.kr/www/contents.do?key=637"
+   "url": "https://www.guri.go.kr/www/contents.do?key=637",
+   "former_name": "구리새일센터"
   },
   {
-   "name": "군포새일센터",
+   "name": "군포여성경력온센터",
    "phone": "031-390-4035",
    "address": "경기도 군포시 청백리길6 , 시청별관 1층",
    "sido": "경기",
    "sigungu": "군포시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.gunpo.go.kr/www/contents.do?key=1006384"
+   "url": "https://www.gunpo.go.kr/www/contents.do?key=1006384",
+   "former_name": "군포새일센터"
   },
   {
-   "name": "김포새일센터",
+   "name": "김포여성경력온센터",
    "phone": "031-996-7607",
    "address": "경기도 김포시 김포한강4로 125-0 4층",
    "sido": "경기",
    "sigungu": "김포시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.gimpo.go.kr/gimpojob/index.do"
+   "url": "https://www.gimpo.go.kr/gimpojob/index.do",
+   "former_name": "김포새일센터"
   },
   {
-   "name": "남양주새일센터",
+   "name": "남양주여성경력온센터",
    "phone": "031-577-0886",
    "address": "경기도 남양주시 경춘로 953-0 남양주고용복지+센터 3층",
    "sido": "경기",
    "sigungu": "남양주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.nyjsaeil.com"
+   "url": "http://www.nyjsaeil.com",
+   "former_name": "남양주새일센터"
   },
   {
-   "name": "부천새일센터",
+   "name": "부천여성경력온센터",
    "phone": "032-326-0221",
    "address": "경기도 부천시 석천로 171, 중동프라자 5층",
    "sido": "경기",
    "sigungu": "부천시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.ilwoman.or.kr/"
+   "url": "http://www.ilwoman.or.kr/",
+   "former_name": "부천새일센터"
   },
   {
-   "name": "성남새일센터",
+   "name": "성남여성경력온센터",
    "phone": "031-718-6696",
    "address": "경기도 성남시 수정구 위례광장로 21-9 (창곡동) KCC웰츠타워 3층",
    "sido": "경기",
    "sigungu": "성남시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "https://www.snw.or.kr/"
+   "url": "https://www.snw.or.kr/",
+   "former_name": "성남새일센터"
   },
   {
-   "name": "경기IT새일센터",
+   "name": "경기IT여성경력온센터",
    "phone": "031-270-9800",
    "address": "경기도 수원시 권선구 권중로 46 (권선동) 경기도일자리재단 4층 경기IT새일센터",
    "sido": "경기",
    "sigungu": "수원시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.itsaeil.or.kr"
+   "url": "http://www.itsaeil.or.kr",
+   "former_name": "경기IT새일센터"
   },
   {
-   "name": "경기광역새일센터",
+   "name": "경기광역여성경력온센터",
    "phone": "031-270-9800",
    "address": "경기도 수원시 권선구 권중로 46 (권선동) 4층경기광역새일센터",
    "sido": "경기",
    "sigungu": "수원시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "https://www.gjf.or.kr/ggsaeil/biz/list.do"
+   "url": "https://www.gjf.or.kr/ggsaeil/biz/list.do",
+   "former_name": "경기광역새일센터"
   },
   {
-   "name": "영통새일센터",
+   "name": "영통여성경력온센터",
    "phone": "031-206-1919",
    "address": "경기도 수원시 영통구 반달로7번길 40 (영통동) 10층 (영통동, 평익빌딩)",
    "sido": "경기",
    "sigungu": "수원시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.vocationplus.com"
+   "url": "http://www.vocationplus.com",
+   "former_name": "영통새일센터"
   },
   {
-   "name": "팔달새일센터",
+   "name": "팔달여성경력온센터",
    "phone": "031-5191-3951",
    "address": "경기도 수원시 팔달구 매산로 119-0 (교동 74-1)",
    "sido": "경기",
    "sigungu": "수원시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련",
     "창업"
    ],
-   "url": null
+   "url": null,
+   "former_name": "팔달새일센터"
   },
   {
-   "name": "시흥산단새일센터",
+   "name": "시흥산단여성경력온센터",
    "phone": "031-310-6021",
    "address": "경기도 시흥시 마유로418번길 18 5층(정왕동,정왕프라자)",
    "sido": "경기",
    "sigungu": "시흥시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "https://www.siheung.go.kr/economy/contents.do?mId=0109010000"
+   "url": "https://www.siheung.go.kr/economy/contents.do?mId=0109010000",
+   "former_name": "시흥산단새일센터"
   },
   {
-   "name": "시흥새일센터",
+   "name": "시흥여성경력온센터",
    "phone": "031-313-8219",
    "address": "경기도 시흥시 비둘기공원7길 51-0 대명프라자 7층 (대야동)",
    "sido": "경기",
    "sigungu": "시흥시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.shwomen.or.kr/"
+   "url": "http://www.shwomen.or.kr/",
+   "former_name": "시흥새일센터"
   },
   {
-   "name": "안산새일센터",
+   "name": "안산여성경력온센터",
    "phone": "031-439-2060",
    "address": "경기도 안산시 단원구 광덕대로 271, 3층 (고잔동)",
    "sido": "경기",
    "sigungu": "안산시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.ansanwomen.or.kr/"
+   "url": "http://www.ansanwomen.or.kr/",
+   "former_name": "안산새일센터"
   },
   {
-   "name": "안양새일센터",
+   "name": "안양여성경력온센터",
    "phone": "031-453-4360",
    "address": "경기도 안양시 동안구 경수대로 594-0 (호계동 985-19)",
    "sido": "경기",
    "sigungu": "안양시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "https://www.anyangcenter.or.kr/"
+   "url": "https://www.anyangcenter.or.kr/",
+   "former_name": "안양새일센터"
   },
   {
-   "name": "양주새일센터",
+   "name": "양주여성경력온센터",
    "phone": "031-849-2351",
    "address": "경기도 양주시 부흥로 1533 (남방동) (양주고용복지플러스센터 내)",
    "sido": "경기",
    "sigungu": "양주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.yangju.go.kr/vision/index.do"
+   "url": "http://www.yangju.go.kr/vision/index.do",
+   "former_name": "양주새일센터"
   },
   {
-   "name": "오산새일센터",
+   "name": "오산여성경력온센터",
    "phone": "031-8024-9861",
    "address": "경기도 오산시 경기동로 51 3층",
    "sido": "경기",
    "sigungu": "오산시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.osan.go.kr/main.do"
+   "url": "http://www.osan.go.kr/main.do",
+   "former_name": "오산새일센터"
   },
   {
-   "name": "용인새일센터",
+   "name": "용인여성경력온센터",
    "phone": "031-6193-4702",
    "address": "경기도 용인시 수지구 문정로7번길 15-0 (용인시 평생학습관 1층)",
    "sido": "경기",
    "sigungu": "용인시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": null
+   "url": null,
+   "former_name": "용인새일센터"
   },
   {
-   "name": "의왕새일센터",
+   "name": "의왕여성경력온센터",
    "phone": "031-345-2683",
    "address": "경기도 의왕시 안양판교로89 의왕고용복지플러스센터1층. 의왕여성새로일하기센터",
    "sido": "경기",
    "sigungu": "의왕시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.uiwang.go.kr/index"
+   "url": "http://www.uiwang.go.kr/index",
+   "former_name": "의왕새일센터"
   },
   {
-   "name": "경기북부광역새일센터",
+   "name": "경기북부광역여성경력온센터",
    "phone": "031-270-9900",
    "address": "경기도 의정부시 범골로 137 (의정부 2동 510)",
    "sido": "경기",
    "sigungu": "의정부시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "https://www.gjf.or.kr/gnsaeil/biz/list.do"
+   "url": "https://www.gjf.or.kr/gnsaeil/biz/list.do",
+   "former_name": "경기북부광역새일센터"
   },
   {
-   "name": "경기북부새일센터",
+   "name": "경기북부여성경력온센터",
    "phone": "031-270-9900",
    "address": "경기도 의정부시 범골로 137 (의정부 2동 510)",
    "sido": "경기",
    "sigungu": "의정부시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.gjf.or.kr/nsaeil/biz/list.do"
+   "url": "https://www.gjf.or.kr/nsaeil/biz/list.do",
+   "former_name": "경기북부새일센터"
   },
   {
-   "name": "의정부YWCA새일센터",
+   "name": "의정부YWCA여성경력온센터",
    "phone": "031-853-7225",
    "address": "경기도 의정부시 장곡로 606 (의정부시 신곡동 762-2)",
    "sido": "경기",
    "sigungu": "의정부시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.ujbywca.or.kr"
+   "url": "http://www.ujbywca.or.kr",
+   "former_name": "의정부YWCA새일센터"
   },
   {
-   "name": "이천새일센터",
+   "name": "이천여성경력온센터",
    "phone": "031-634-2955",
    "address": "경기도 이천시 남천로 31 (중리동) 여성회관 3층 이천새일센터",
    "sido": "경기",
    "sigungu": "이천시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.2000saeil.com"
+   "url": "http://www.2000saeil.com",
+   "former_name": "이천새일센터"
   },
   {
-   "name": "파주새일센터",
+   "name": "파주여성경력온센터",
    "phone": "031-942-0281",
    "address": "경기도 파주시 금정로 28-0 2층",
    "sido": "경기",
    "sigungu": "파주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://blog.naver.com/pjwoman"
+   "url": "http://blog.naver.com/pjwoman",
+   "former_name": "파주새일센터"
   },
   {
-   "name": "평택새일센터",
+   "name": "평택여성경력온센터",
    "phone": "031-8024-7411",
    "address": "경기도 평택시 경기대로 1194 (이충동) 평생학습센터 2층",
    "sido": "경기",
    "sigungu": "평택시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.pyeongtaek.go.kr/newjob"
+   "url": "https://www.pyeongtaek.go.kr/newjob",
+   "former_name": "평택새일센터"
   },
   {
-   "name": "포천새일센터",
+   "name": "포천여성경력온센터",
    "phone": "031-541-7943",
    "address": "경기도 포천시 중앙로34번길 8-0",
    "sido": "경기",
    "sigungu": "포천시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.pcsaeil.or.kr"
+   "url": "http://www.pcsaeil.or.kr",
+   "former_name": "포천새일센터"
   },
   {
-   "name": "화성새일센터",
+   "name": "화성여성경력온센터",
    "phone": "031-267-8722",
    "address": "경기도 화성시 태안로 145 (병점동) 유앤아이센터 4층",
    "sido": "경기",
    "sigungu": "화성시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "https://www.hswf.or.kr/womanjob/"
+   "url": "https://www.hswf.or.kr/womanjob/",
+   "former_name": "화성새일센터"
   },
   {
-   "name": "거제새일센터",
+   "name": "거제여성경력온센터",
    "phone": "055-634-2064",
    "address": "경상남도 거제시 거제중앙로 1898-5 (고현동)",
    "sido": "경남",
    "sigungu": "거제시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.gw.re.kr"
+   "url": "http://www.gw.re.kr",
+   "former_name": "거제새일센터"
   },
   {
-   "name": "김해새일센터",
+   "name": "김해여성경력온센터",
    "phone": "055-331-4338",
    "address": "경상남도 김해시 해반천로168번길 10-16",
    "sido": "경남",
    "sigungu": "김해시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.withwoman.co.kr/"
+   "url": "http://www.withwoman.co.kr/",
+   "former_name": "김해새일센터"
   },
   {
-   "name": "김해시동부새일센터",
+   "name": "김해시동부여성경력온센터",
    "phone": "055-329-2145",
    "address": "경상남도 김해시 신어산길 48-0 김해시 여성센터",
    "sido": "경남",
    "sigungu": "김해시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://ghwomencenter.or.kr"
+   "url": "http://ghwomencenter.or.kr",
+   "former_name": "김해시동부새일센터"
   },
   {
-   "name": "양산새일센터",
+   "name": "양산여성경력온센터",
    "phone": "055-362-9192",
    "address": "경상남도 양산시 장터4길 23 (중부동) 3층",
    "sido": "경남",
    "sigungu": "양산시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://ys-ywca.or.kr"
+   "url": "http://ys-ywca.or.kr",
+   "former_name": "양산새일센터"
   },
   {
-   "name": "진주새일센터",
+   "name": "진주여성경력온센터",
    "phone": "055-749-5889",
    "address": "경상남도 진주시 동진로 271-0 1층",
    "sido": "경남",
    "sigungu": "진주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.jinju.go.kr/06101/06120/06131.web"
+   "url": "https://www.jinju.go.kr/06101/06120/06131.web",
+   "former_name": "진주새일센터"
   },
   {
-   "name": "경남광역새일센터",
+   "name": "경남광역여성경력온센터",
    "phone": "055-286-1673",
    "address": "경상남도 창원시 성산구 용지로 240 (용호동) 경상남도 여성가족재단 2층",
    "sido": "경남",
    "sigungu": "창원시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.gnwomenwork.or.kr"
+   "url": "http://www.gnwomenwork.or.kr",
+   "former_name": "경남광역새일센터"
   },
   {
-   "name": "경남새일센터",
+   "name": "경남여성경력온센터",
    "phone": "055-286-1671",
    "address": "경상남도 창원시 성산구 용지로 240 (용호동) 경상남도여성가족재단 2층",
    "sido": "경남",
    "sigungu": "창원시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.gnwomenwork.or.kr"
+   "url": "http://www.gnwomenwork.or.kr",
+   "former_name": "경남새일센터"
   },
   {
-   "name": "마산새일센터",
+   "name": "마산여성경력온센터",
    "phone": "055-232-5265",
    "address": "경상남도 창원시 마산회원구 광려천서로 57-0 (광림빌딩 2층)",
    "sido": "경남",
    "sigungu": "창원시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.masan-woman.or.kr/"
+   "url": "http://www.masan-woman.or.kr/",
+   "former_name": "마산새일센터"
   },
   {
-   "name": "창원새일센터",
+   "name": "창원여성경력온센터",
    "phone": "055-283-3221",
    "address": "경상남도 창원시 성산구 대정로 20번길 11(2층)",
    "sido": "경남",
    "sigungu": "창원시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.cwcenter.or.kr/"
+   "url": "http://www.cwcenter.or.kr/",
+   "former_name": "창원새일센터"
   },
   {
-   "name": "경산새일센터",
+   "name": "경산여성경력온센터",
    "phone": "053-667-6878",
    "address": "경상북도 경산시 남매로 227 (중방동) 서진타워",
    "sido": "경북",
    "sigungu": "경산시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.gbgs.go.kr/open_content/ko/page.do?mnu_uid=4459"
+   "url": "https://www.gbgs.go.kr/open_content/ko/page.do?mnu_uid=4459",
+   "former_name": "경산새일센터"
   },
   {
-   "name": "경주새일센터",
+   "name": "경주여성경력온센터",
    "phone": "054-744-1901",
    "address": "경상북도 경주시 용황로14길 36 (용강동) 경주시여성행복드림센터 4층",
    "sido": "경북",
    "sigungu": "경주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.gjnewjob.go.kr/"
+   "url": "http://www.gjnewjob.go.kr/",
+   "former_name": "경주새일센터"
   },
   {
-   "name": "구미새일센터",
+   "name": "구미여성경력온센터",
    "phone": "054-456-9494",
    "address": "경상북도 구미시 송원서로8길 53-0 (원평동)",
    "sido": "경북",
    "sigungu": "구미시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.gumiwoman.or.kr/"
+   "url": "http://www.gumiwoman.or.kr/",
+   "former_name": "구미새일센터"
   },
   {
-   "name": "김천새일센터",
+   "name": "김천여성경력온센터",
    "phone": "054-430-1179",
    "address": "경상북도 김천시 공단2길 30-22, (대광동)",
    "sido": "경북",
    "sigungu": "김천시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.gc.go.kr/women/main.do"
+   "url": "https://www.gc.go.kr/women/main.do",
+   "former_name": "김천새일센터"
   },
   {
-   "name": "영주새일센터",
+   "name": "영주여성경력온센터",
    "phone": "054-634-3225",
    "address": "경상북도 영주시 대학로 77-0 (휴천동)",
    "sido": "경북",
    "sigungu": "영주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://yjsaeil.or.kr/"
+   "url": "https://yjsaeil.or.kr/",
+   "former_name": "영주새일센터"
   },
   {
-   "name": "영천새일센터",
+   "name": "영천여성경력온센터",
    "phone": "054-339-7765",
    "address": "경상북도 영천시 최무선로 243-0 (성내동)",
    "sido": "경북",
    "sigungu": "영천시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": null
+   "url": null,
+   "former_name": "영천새일센터"
   },
   {
-   "name": "경북광역새일센터",
+   "name": "경북광역여성경력온센터",
    "phone": "054-650-7990",
    "address": "경상북도 예천군 호명면 도청대로 53 A동 3층 경북여성가족플라자",
    "sido": "경북",
    "sigungu": "예천군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "https://forwoman.or.kr"
+   "url": "https://forwoman.or.kr",
+   "former_name": "경북광역새일센터"
   },
   {
-   "name": "칠곡새일센터",
+   "name": "칠곡여성경력온센터",
    "phone": "054-973-7019",
    "address": "경상북도 칠곡군 평장2길 20-0 (왜관리)",
    "sido": "경북",
    "sigungu": "칠곡군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.chilgokcenter.or.kr/"
+   "url": "http://www.chilgokcenter.or.kr/",
+   "former_name": "칠곡새일센터"
   },
   {
-   "name": "포항새일센터",
+   "name": "포항여성경력온센터",
    "phone": "054-278-4410",
    "address": "경상북도 포항시 북구 용당로 66 (용흥동) 3,4 층",
    "sido": "경북",
    "sigungu": "포항시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.ph-woman.or.kr/"
+   "url": "http://www.ph-woman.or.kr/",
+   "former_name": "포항새일센터"
   },
   {
-   "name": "광산새일센터",
+   "name": "광산여성경력온센터",
    "phone": "062-381-5419",
    "address": "전남광주통합특별시 광산구 임방울대로 328 (수완동) 4층",
    "sido": "광주",
    "sigungu": "광산구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.gjwomenwork.or.kr"
+   "url": "http://www.gjwomenwork.or.kr",
+   "former_name": "광산새일센터"
   },
   {
-   "name": "송원대새일센터",
+   "name": "송원대여성경력온센터",
    "phone": "062-360-5902",
    "address": "전남광주통합특별시 남구 송암로 73 (송하동)",
    "sido": "광주",
    "sigungu": "남구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "https://saeil.songwon.ac.kr/"
+   "url": "https://saeil.songwon.ac.kr/",
+   "former_name": "송원대새일센터"
   },
   {
-   "name": "광주새일센터",
+   "name": "광주여성경력온센터",
    "phone": "062-511-0001",
    "address": "전남광주통합특별시 동구 제봉로 221-11 (대인동)",
    "sido": "광주",
    "sigungu": "동구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.womencenter.or.kr/"
+   "url": "http://www.womencenter.or.kr/",
+   "former_name": "광주새일센터"
   },
   {
-   "name": "광주북구새일센터",
+   "name": "광주북구여성경력온센터",
    "phone": "062-266-8500",
    "address": "전남광주통합특별시 북구 중가로 43-0 (유동, 광주YWCA 1층)",
    "sido": "광주",
    "sigungu": "북구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.bkwomancenter.or.kr"
+   "url": "http://www.bkwomancenter.or.kr",
+   "former_name": "광주북구새일센터"
   },
   {
-   "name": "광주서구새일센터",
+   "name": "광주서구여성경력온센터",
    "phone": "062-613-7987",
    "address": "전남광주통합특별시 서구 상무자유로 73-0 (치평동)",
    "sido": "광주",
    "sigungu": "서구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "https://www.gwangju.go.kr/woman/"
+   "url": "https://www.gwangju.go.kr/woman/",
+   "former_name": "광주서구새일센터"
   },
   {
-   "name": "대구남부새일센터",
+   "name": "대구남부여성경력온센터",
    "phone": "053-472-2280",
    "address": "대구광역시 남구 중앙대로 222-0 (대명동)",
    "sido": "대구",
    "sigungu": "남구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.how-ywca.or.kr/"
+   "url": "http://www.how-ywca.or.kr/",
+   "former_name": "대구남부새일센터"
   },
   {
-   "name": "신달서새일센터",
+   "name": "신달서여성경력온센터",
    "phone": "053-219-2019",
    "address": "대구광역시 달서구 앞산순환로61길 16 (송현동) 3층 송현복합센터(신달서여성새로일하기센터)",
    "sido": "대구",
    "sigungu": "달서구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.sdsjob.or.kr/html/main.html"
+   "url": "http://www.sdsjob.or.kr/html/main.html",
+   "former_name": "신달서새일센터"
   },
   {
-   "name": "대구새일센터",
+   "name": "대구여성경력온센터",
    "phone": "053-803-7230",
    "address": "대구광역시 북구 팔달로1길 26-0",
    "sido": "대구",
    "sigungu": "북구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.dgnewjob.go.kr/"
+   "url": "http://www.dgnewjob.go.kr/",
+   "former_name": "대구새일센터"
   },
   {
-   "name": "대구달서새일센터",
+   "name": "대구달서여성경력온센터",
    "phone": "053-285-1331",
    "address": "대구광역시 서구 달구벌대로337길 9-0 (내당동 458-25)",
    "sido": "대구",
    "sigungu": "서구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "https://www.dgbwcenter.or.kr/"
+   "url": "https://www.dgbwcenter.or.kr/",
+   "former_name": "대구달서새일센터"
   },
   {
-   "name": "수성새일센터",
+   "name": "수성여성경력온센터",
    "phone": "053-766-0312",
    "address": "대구광역시 수성구 달구벌대로528길 15 (만촌동) 성요셉관 2층",
    "sido": "대구",
    "sigungu": "수성구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.rose.or.kr/"
+   "url": "http://www.rose.or.kr/",
+   "former_name": "수성새일센터"
   },
   {
-   "name": "대전광역새일센터",
+   "name": "대전광역여성경력온센터",
    "phone": "042-520-5033",
    "address": "대전광역시 서구 배재로 155-40 (도마동) 배재대학교우남관 103-1호",
    "sido": "대전",
    "sigungu": "서구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "https://www.djsaeil.kr"
+   "url": "https://www.djsaeil.kr",
+   "former_name": "대전광역새일센터"
   },
   {
-   "name": "대전새일센터",
+   "name": "대전여성경력온센터",
    "phone": "042-524-4181",
    "address": "대전광역시 서구 계룡로 636-0 도산회관5층 (용문동)",
    "sido": "대전",
    "sigungu": "서구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.djjob.or.kr"
+   "url": "http://www.djjob.or.kr",
+   "former_name": "대전새일센터"
   },
   {
-   "name": "대전배재대ICT융합새일센터",
+   "name": "대전배재대ICT융합여성경력온센터",
    "phone": "042-520-5087",
    "address": "대전광역시 유성구 테크노1로 11-3 대덕캠퍼스 c203호",
    "sido": "대전",
    "sigungu": "유성구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.ictsaeil.kr"
+   "url": "https://www.ictsaeil.kr",
+   "former_name": "대전배재대ICT융합새일센터"
   },
   {
-   "name": "부산강서새일센터",
+   "name": "부산강서여성경력온센터",
    "phone": "051-970-2354",
    "address": "부산광역시 강서구 낙동북로 477 (대저1동) 강서구청",
    "sido": "부산",
    "sigungu": "강서구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.bsgangseo.go.kr"
+   "url": "https://www.bsgangseo.go.kr",
+   "former_name": "부산강서새일센터"
   },
   {
-   "name": "기장새일센터",
+   "name": "기장여성경력온센터",
    "phone": "051-709-5354",
    "address": "부산광역시 기장군 기장읍 기장대로 560 기장군청1층",
    "sido": "부산",
    "sigungu": "기장군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.gijang.go.kr/index.gijang?menuCd=DOM_000000104009006000"
+   "url": "https://www.gijang.go.kr/index.gijang?menuCd=DOM_000000104009006000",
+   "former_name": "기장새일센터"
   },
   {
-   "name": "부산새일센터",
+   "name": "부산여성경력온센터",
    "phone": "051-610-2005",
    "address": "부산광역시 남구 수영로 356-0 여성회관(대연3동)",
    "sido": "부산",
    "sigungu": "남구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.busan.go.kr/woman/index"
+   "url": "https://www.busan.go.kr/woman/index",
+   "former_name": "부산새일센터"
   },
   {
-   "name": "동구새일센터",
+   "name": "동구여성경력온센터",
    "phone": "051-715-9882",
    "address": "부산광역시 동구 중앙대로 319(초량동) YMCA 3층",
    "sido": "부산",
    "sigungu": "동구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.ewoman.or.kr"
+   "url": "http://www.ewoman.or.kr",
+   "former_name": "동구새일센터"
   },
   {
-   "name": "동래새일센터",
+   "name": "동래여성경력온센터",
    "phone": "051-501-8945",
    "address": "부산광역시 동래구 충렬대로126번길 5, (온천동)",
    "sido": "부산",
    "sigungu": "동래구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.womancenter.or.kr"
+   "url": "http://www.womancenter.or.kr",
+   "former_name": "동래새일센터"
   },
   {
-   "name": "부산진새일센터",
+   "name": "부산진여성경력온센터",
    "phone": "051-807-7945",
    "address": "부산광역시 부산진구 부전로94 영동프라자(부전동) 2층",
    "sido": "부산",
    "sigungu": "부산진구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.bswoman.or.kr/"
+   "url": "http://www.bswoman.or.kr/",
+   "former_name": "부산진새일센터"
   },
   {
-   "name": "부산광역새일센터",
+   "name": "부산광역여성경력온센터",
    "phone": "051-320-8352",
    "address": "부산광역시 사상구 학감대로 95-0 (학장동) 여성문화회관",
    "sido": "부산",
    "sigungu": "사상구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://wcc.busan.go.kr/"
+   "url": "http://wcc.busan.go.kr/",
+   "former_name": "부산광역새일센터"
   },
   {
-   "name": "사상새일센터",
+   "name": "사상여성경력온센터",
    "phone": "051-326-7600",
    "address": "부산광역시 사상구 사상로 196, 5~6층(괘법동, 한빛빌딩)",
    "sido": "부산",
    "sigungu": "사상구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.bbwoman.or.kr/"
+   "url": "http://www.bbwoman.or.kr/",
+   "former_name": "사상새일센터"
   },
   {
-   "name": "사하새일센터",
+   "name": "사하여성경력온센터",
    "phone": "051-201-2214",
    "address": "부산광역시 사하구 낙동대로 319 (괴정동,사하전화국) KT별관 3층",
    "sido": "부산",
    "sigungu": "사하구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.sahawcenter.or.kr"
+   "url": "http://www.sahawcenter.or.kr",
+   "former_name": "사하새일센터"
   },
   {
-   "name": "부산서구새일센터",
+   "name": "부산서구여성경력온센터",
    "phone": "051-240-3560",
    "address": "부산광역시 서구 구덕로 120-0 (토성동4가)",
    "sido": "부산",
    "sigungu": "서구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.bsseogu.go.kr/welfare/index.bsseogu?menuCd=DOM_000000903004002002"
+   "url": "https://www.bsseogu.go.kr/welfare/index.bsseogu?menuCd=DOM_000000903004002002",
+   "former_name": "부산서구새일센터"
   },
   {
-   "name": "해운대새일센터",
+   "name": "해운대여성경력온센터",
    "phone": "051-702-9196",
    "address": "부산광역시 해운대구 해운대로 575, 국제빌딩 6층 (우동)",
    "sido": "부산",
    "sigungu": "해운대구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.hwcenter.or.kr"
+   "url": "http://www.hwcenter.or.kr",
+   "former_name": "해운대새일센터"
   },
   {
-   "name": "강동새일센터",
+   "name": "강동여성경력온센터",
    "phone": "02-475-0108",
    "address": "서울특별시 강동구 양재대로 1458 (길동) 길동빌딩 5층, 6층 (길동)",
    "sido": "서울",
    "sigungu": "강동구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "https://gd.seoulwomanup.or.kr"
+   "url": "https://gd.seoulwomanup.or.kr",
+   "former_name": "강동새일센터"
   },
   {
-   "name": "강북새일센터",
+   "name": "강북여성경력온센터",
    "phone": "02-980-2377",
    "address": "서울특별시 강북구 덕릉로 108, 현웅빌딩 3층 (미아동)",
    "sido": "서울",
    "sigungu": "강북구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://gangbuk.seoulwomanup.or.kr"
+   "url": "https://gangbuk.seoulwomanup.or.kr",
+   "former_name": "강북새일센터"
   },
   {
-   "name": "강서새일센터",
+   "name": "강서여성경력온센터",
    "phone": "070-4048-5653",
    "address": "서울특별시 강서구 마곡중앙8로7길 57 (마곡동) 마곡아이파크디어반 지식산업센터 B131호",
    "sido": "서울",
    "sigungu": "강서구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.hrbks.or.kr/"
+   "url": "http://www.hrbks.or.kr/",
+   "former_name": "강서새일센터"
   },
   {
-   "name": "관악새일센터",
+   "name": "관악여성경력온센터",
    "phone": "02-886-9523",
    "address": "서울특별시 관악구 쑥고개로 75, 광장빌딩1-5층 (청룡동 1564-5)",
    "sido": "서울",
    "sigungu": "관악구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.kwoman.or.kr"
+   "url": "http://www.kwoman.or.kr",
+   "former_name": "관악새일센터"
   },
   {
-   "name": "동부새일센터",
+   "name": "동부여성경력온센터",
    "phone": "02-460-2300",
    "address": "서울특별시 광진구 아차산로30길 36-0 동부새일센터",
    "sido": "서울",
    "sigungu": "광진구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "https://dongbu.seoulwomanup.or.kr"
+   "url": "https://dongbu.seoulwomanup.or.kr",
+   "former_name": "동부새일센터"
   },
   {
-   "name": "구로새일센터",
+   "name": "구로여성경력온센터",
    "phone": "02-867-8833",
    "address": "서울특별시 구로구 공원로 63-0 2층",
    "sido": "서울",
    "sigungu": "구로구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.gurowoman.com"
+   "url": "http://www.gurowoman.com",
+   "former_name": "구로새일센터"
   },
   {
-   "name": "남부새일센터",
+   "name": "남부여성경력온센터",
    "phone": "02-802-0185",
    "address": "서울특별시 금천구 독산로 50길 23",
    "sido": "서울",
    "sigungu": "금천구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://nambu.seoulwomanup.or.kr"
+   "url": "http://nambu.seoulwomanup.or.kr",
+   "former_name": "남부새일센터"
   },
   {
-   "name": "노원새일센터",
+   "name": "노원여성경력온센터",
    "phone": "02-951-0187",
    "address": "서울특별시 노원구 공릉로 187-0",
    "sido": "서울",
    "sigungu": "노원구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "https://nowon.seoulwomanup.or.kr"
+   "url": "https://nowon.seoulwomanup.or.kr",
+   "former_name": "노원새일센터"
   },
   {
-   "name": "북부새일센터",
+   "name": "북부여성경력온센터",
    "phone": "02-3399-7699",
    "address": "서울특별시 노원구 동일로 207길 50(중계동)",
    "sido": "서울",
    "sigungu": "노원구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://bukbu.seoulwomanup.or.kr/"
+   "url": "http://bukbu.seoulwomanup.or.kr/",
+   "former_name": "북부새일센터"
   },
   {
-   "name": "도봉새일센터",
+   "name": "도봉여성경력온센터",
    "phone": "02-956-9620",
    "address": "서울특별시 도봉구 방학로 12길 28",
    "sido": "서울",
    "sigungu": "도봉구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.dobongwoman.or.kr"
+   "url": "http://www.dobongwoman.or.kr",
+   "former_name": "도봉새일센터"
   },
   {
-   "name": "동대문새일센터",
+   "name": "동대문여성경력온센터",
    "phone": "02-921-2070",
    "address": "서울특별시 동대문구 왕산로 60-1 포은빌딩 6,7층",
    "sido": "서울",
    "sigungu": "동대문구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.job2060.or.kr/"
+   "url": "http://www.job2060.or.kr/",
+   "former_name": "동대문새일센터"
   },
   {
-   "name": "동작새일센터",
+   "name": "동작여성경력온센터",
    "phone": "02-525-1121",
    "address": "서울특별시 동작구 사당로 299, (사당동)",
    "sido": "서울",
    "sigungu": "동작구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://dongjak.seoulwomanup.or.kr"
+   "url": "http://dongjak.seoulwomanup.or.kr",
+   "former_name": "동작새일센터"
   },
   {
-   "name": "서울광역새일센터",
+   "name": "서울광역여성경력온센터",
    "phone": "02-813-1905",
    "address": "서울특별시 동작구 노량진로 10 (대방동) 지상1층,2층(대방동, 여성가족복합시설 스페이스살림)",
    "sido": "서울",
@@ -1313,338 +1406,363 @@
     "경력단절예방",
     "창업"
    ],
-   "url": "http://www.seoulwomanup.or.kr"
+   "url": "http://www.seoulwomanup.or.kr",
+   "former_name": "서울광역새일센터"
   },
   {
-   "name": "중부새일센터",
+   "name": "중부여성경력온센터",
    "phone": "02-719-6307",
    "address": "서울특별시 마포구 토정로35길 17, (용강동) ..",
    "sido": "서울",
    "sigungu": "마포구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://jungbu.seoulwomanup.or.kr/"
+   "url": "http://jungbu.seoulwomanup.or.kr/",
+   "former_name": "중부새일센터"
   },
   {
-   "name": "서대문새일센터",
+   "name": "서대문여성경력온센터",
    "phone": "02-332-8661",
    "address": "서울특별시 서대문구 신촌역로 10-0 혜우빌딩 4층(대현동)",
    "sido": "서울",
    "sigungu": "서대문구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.workers.or.kr/"
+   "url": "http://www.workers.or.kr/",
+   "former_name": "서대문새일센터"
   },
   {
-   "name": "서초새일센터",
+   "name": "서초여성경력온센터",
    "phone": "02-6929-0011",
    "address": "서울특별시 서초구 강남대로 216 (양재동) 양재프라자 3층",
    "sido": "서울",
    "sigungu": "서초구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "https://seocho.seoulwomanup.or.kr/seocho/common/cntnts/selectContents.do?cntnts_id=D2100017"
+   "url": "https://seocho.seoulwomanup.or.kr/seocho/common/cntnts/selectContents.do?cntnts_id=D2100017",
+   "former_name": "서초새일센터"
   },
   {
-   "name": "정릉새일센터",
+   "name": "정릉여성경력온센터",
    "phone": "02-6229-1919",
    "address": "서울특별시 성북구 솔샘로 5-0 92",
    "sido": "서울",
    "sigungu": "성북구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.jnwelfare.or.kr"
+   "url": "http://www.jnwelfare.or.kr",
+   "former_name": "정릉새일센터"
   },
   {
-   "name": "송파새일센터",
+   "name": "송파여성경력온센터",
    "phone": "02-430-6070",
    "address": "서울특별시 송파구 중대로9길 34 (가락동) 송파여성인력개발센터",
    "sido": "서울",
    "sigungu": "송파구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "https://songpa.seoulwomanup.or.kr/songpa/main/main.do"
+   "url": "https://songpa.seoulwomanup.or.kr/songpa/main/main.do",
+   "former_name": "송파새일센터"
   },
   {
-   "name": "서부새일센터",
+   "name": "서부여성경력온센터",
    "phone": "02-2607-8791",
    "address": "서울특별시 양천구 남부순환로 371, (신월동)",
    "sido": "서울",
    "sigungu": "양천구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://seobu.seoulwomanup.or.kr"
+   "url": "http://seobu.seoulwomanup.or.kr",
+   "former_name": "서부새일센터"
   },
   {
-   "name": "영등포새일센터",
+   "name": "영등포여성경력온센터",
    "phone": "02-858-4822",
    "address": "서울특별시 영등포구 영중로 61, 극동빌딩 4,5층 (영등포동6가)",
    "sido": "서울",
    "sigungu": "영등포구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://ydp.seoulwomanup.or.kr/ydp/main/main.do"
+   "url": "https://ydp.seoulwomanup.or.kr/ydp/main/main.do",
+   "former_name": "영등포새일센터"
   },
   {
-   "name": "용산새일센터",
+   "name": "용산여성경력온센터",
    "phone": "02-714-9762",
    "address": "서울특별시 용산구 청파로 139-21, (신계동)",
    "sido": "서울",
    "sigungu": "용산구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://yongsan.seoulwomanup.or.kr/"
+   "url": "http://yongsan.seoulwomanup.or.kr/",
+   "former_name": "용산새일센터"
   },
   {
-   "name": "은평새일센터",
+   "name": "은평여성경력온센터",
    "phone": "070-4048-6863",
    "address": "서울특별시 은평구 녹번로 76 (녹번동) 은평여성인력개발센터",
    "sido": "서울",
    "sigungu": "은평구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "https://ep.seoulwomanup.or.kr/ep/main/main.do"
+   "url": "https://ep.seoulwomanup.or.kr/ep/main/main.do",
+   "former_name": "은평새일센터"
   },
   {
-   "name": "종로새일센터",
+   "name": "종로여성경력온센터",
    "phone": "02-741-1326",
    "address": "서울특별시 종로구 대학로11길 23-0 대학로스타시티빌딩 2층~4층",
    "sido": "서울",
    "sigungu": "종로구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.sbwomen.or.kr/"
+   "url": "http://www.sbwomen.or.kr/",
+   "former_name": "종로새일센터"
   },
   {
-   "name": "중구새일센터",
+   "name": "중구여성경력온센터",
    "phone": "02-2234-3130",
    "address": "서울특별시 중구 다산로 32길 5",
    "sido": "서울",
    "sigungu": "중구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "https://www.jgwoman.or.kr/"
+   "url": "https://www.jgwoman.or.kr/",
+   "former_name": "중구새일센터"
   },
   {
-   "name": "중랑새일센터",
+   "name": "중랑여성경력온센터",
    "phone": "02-3409-1948",
    "address": "서울특별시 중랑구 망우로32길 20 (상봉동) 3층",
    "sido": "서울",
    "sigungu": "중랑구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://jungnang.seoulwomanup.or.kr/"
+   "url": "http://jungnang.seoulwomanup.or.kr/",
+   "former_name": "중랑새일센터"
   },
   {
-   "name": "세종새일센터",
+   "name": "세종여성경력온센터",
    "phone": "044-863-8219",
    "address": "세종특별자치시 새롬로 14 (새롬동) 새롬종합복지센터 2층 218호",
    "sido": "세종",
    "sigungu": null,
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.sejongsaeil.com"
+   "url": "http://www.sejongsaeil.com",
+   "former_name": "세종새일센터"
   },
   {
-   "name": "울산새일센터",
+   "name": "울산여성경력온센터",
    "phone": "052-258-8063",
    "address": "울산광역시 남구 정동로20번길 24-0 여성인력개발센터 1층",
    "sido": "울산",
    "sigungu": "남구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://wfps.or.kr/webuser/page/workforce.html"
+   "url": "https://wfps.or.kr/webuser/page/workforce.html",
+   "former_name": "울산새일센터"
   },
   {
-   "name": "울산동구새일센터",
+   "name": "울산동구여성경력온센터",
    "phone": "052-209-6950",
    "address": "울산광역시 동구 명덕로 19 (서부동) 2층",
    "sido": "울산",
    "sigungu": "동구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.donggu.ulsan.kr/donggu/contents/contents.do?mId=7030207"
+   "url": "https://www.donggu.ulsan.kr/donggu/contents/contents.do?mId=7030207",
+   "former_name": "울산동구새일센터"
   },
   {
-   "name": "울산북구새일센터",
+   "name": "울산북구여성경력온센터",
    "phone": "052-241-7688",
    "address": "울산광역시 북구 이화1길 1 (중산동) 1층 사무실",
    "sido": "울산",
    "sigungu": "북구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.bukgu.ulsan.kr/lay1/S1T243C1878/contents.do"
+   "url": "https://www.bukgu.ulsan.kr/lay1/S1T243C1878/contents.do",
+   "former_name": "울산북구새일센터"
   },
   {
-   "name": "울주군새일센터",
+   "name": "울주군여성경력온센터",
    "phone": "052-204-1039",
    "address": "울산광역시 울주군 범서읍 점촌5길 39-7 울주군새일센터",
    "sido": "울산",
    "sigungu": "울주군",
    "services": [],
-   "url": "http://www.ulju.ulsan.kr"
+   "url": "http://www.ulju.ulsan.kr",
+   "former_name": "울주군새일센터"
   },
   {
-   "name": "울산중부새일센터",
+   "name": "울산중부여성경력온센터",
    "phone": "052-250-5200",
    "address": "울산광역시 중구 서원11길 77, (복산동)",
    "sido": "울산",
    "sigungu": "중구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.w1.or.kr/"
+   "url": "http://www.w1.or.kr/",
+   "former_name": "울산중부새일센터"
   },
   {
-   "name": "계양새일센터",
+   "name": "계양여성경력온센터",
    "phone": "032-554-9368",
    "address": "인천광역시 계양구 계산새로 88-0 (효성동)",
    "sido": "인천",
    "sigungu": "계양구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.gywoman.or.kr"
+   "url": "http://www.gywoman.or.kr",
+   "former_name": "계양새일센터"
   },
   {
-   "name": "인천남동산단새일센터",
+   "name": "인천남동산단여성경력온센터",
    "phone": "032-819-8800",
    "address": "인천광역시 남동구 남동대로 353 (남촌동) JK루체스타 5층 504호",
    "sido": "인천",
    "sigungu": "남동구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.iwwc.or.kr/"
+   "url": "http://www.iwwc.or.kr/",
+   "former_name": "인천남동산단새일센터"
   },
   {
-   "name": "인천남동새일센터",
+   "name": "인천남동여성경력온센터",
    "phone": "032-469-1251",
    "address": "인천광역시 남동구 남동대로750 유영빌딩 4층,5층,9층",
    "sido": "인천",
    "sigungu": "남동구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.ywcaici.com/"
+   "url": "http://www.ywcaici.com/",
+   "former_name": "인천남동새일센터"
   },
   {
-   "name": "인천미추홀새일센터",
+   "name": "인천미추홀여성경력온센터",
    "phone": "070-7865-2041",
    "address": "인천광역시 미추홀구 아암대로 57 (용현동) 항마스타타워3층",
    "sido": "인천",
    "sigungu": "미추홀구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.michucenter.or.kr/"
+   "url": "http://www.michucenter.or.kr/",
+   "former_name": "인천미추홀새일센터"
   },
   {
-   "name": "인천새일센터",
+   "name": "인천여성경력온센터",
    "phone": "032-440-6520",
    "address": "인천광역시 미추홀구 경원대로864번길 24 (주안동) 인천여성복지관",
    "sido": "인천",
    "sigungu": "미추홀구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.incheon.go.kr/wwc/index"
+   "url": "https://www.incheon.go.kr/wwc/index",
+   "former_name": "인천새일센터"
   },
   {
-   "name": "부평새일센터",
+   "name": "부평여성경력온센터",
    "phone": "032-511-3161",
    "address": "인천광역시 부평구 길주로 539, (갈산동) 인천광역시 여성문화회관",
    "sido": "인천",
    "sigungu": "부평구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.ifwf.or.kr/sub06/sub0602.do"
+   "url": "https://www.ifwf.or.kr/sub06/sub0602.do",
+   "former_name": "부평새일센터"
   },
   {
-   "name": "인천광역새일센터",
+   "name": "인천광역여성경력온센터",
    "phone": "032-517-9833",
    "address": "인천광역시 부평구 길주로 539",
    "sido": "인천",
@@ -1653,444 +1771,476 @@
     "경력단절예방",
     "창업"
    ],
-   "url": "https://www.ifwf.or.kr"
+   "url": "https://www.ifwf.or.kr",
+   "former_name": "인천광역새일센터"
   },
   {
-   "name": "서해검단새일센터",
+   "name": "서해검단여성경력온센터",
    "phone": "032-577-6091",
    "address": "인천광역시 서해구 가정로 350 (가정동) 주암프라자 2층",
    "sido": "인천",
    "sigungu": "서해구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.sgwomen.or.kr/"
+   "url": "http://www.sgwomen.or.kr/",
+   "former_name": "서해검단새일센터"
   },
   {
-   "name": "인천산단새일센터",
+   "name": "인천산단여성경력온센터",
    "phone": "032-815-7101",
    "address": "인천광역시 연수구 앵고개로 183-1 (동춘동) 여성의광장",
    "sido": "인천",
    "sigungu": "연수구",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.incheon.go.kr/wp"
+   "url": "https://www.incheon.go.kr/wp",
+   "former_name": "인천산단새일센터"
   },
   {
-   "name": "광양새일센터",
+   "name": "광양여성경력온센터",
    "phone": "061-797-1970",
    "address": "전남광주통합특별시 광양시 중마로 410 (마동) 커뮤니티센터 9층",
    "sido": "전남",
    "sigungu": "광양시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://gwangyang.go.kr/wjob/"
+   "url": "https://gwangyang.go.kr/wjob/",
+   "former_name": "광양새일센터"
   },
   {
-   "name": "나주새일센터",
+   "name": "나주여성경력온센터",
    "phone": "061-333-2060",
    "address": "전남광주통합특별시 나주시 이창1길 39 (이창동) 2층",
    "sido": "전남",
    "sigungu": "나주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.najusaeil.net"
+   "url": "http://www.najusaeil.net",
+   "former_name": "나주새일센터"
   },
   {
-   "name": "목포새일센터",
+   "name": "목포여성경력온센터",
    "phone": "061-283-7535",
    "address": "전남광주통합특별시 목포시 통일대로37번길 34-1",
    "sido": "전남",
    "sigungu": "목포시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.mpywca.or.kr/"
+   "url": "http://www.mpywca.or.kr/",
+   "former_name": "목포새일센터"
   },
   {
-   "name": "전남광역새일센터",
+   "name": "전남광역여성경력온센터",
    "phone": "061-260-7360",
    "address": "전남광주통합특별시 무안군 어진누리길 30-0 전남여성가족재단 4층",
    "sido": "전남",
    "sigungu": "무안군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.jnnewjob.or.kr"
+   "url": "http://www.jnnewjob.or.kr",
+   "former_name": "전남광역새일센터"
   },
   {
-   "name": "순천새일센터",
+   "name": "순천여성경력온센터",
    "phone": "061-744-9705",
    "address": "전남광주통합특별시 순천시 서문로 6, (저전동)",
    "sido": "전남",
    "sigungu": "순천시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.scwoman.kr/"
+   "url": "http://www.scwoman.kr/",
+   "former_name": "순천새일센터"
   },
   {
-   "name": "여수새일센터",
+   "name": "여수여성경력온센터",
    "phone": "061-641-0050",
    "address": "전남광주통합특별시 여수시 시청로 34 (학동) (학동) 이레타운 4층",
    "sido": "전남",
    "sigungu": "여수시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://yswoman.or.kr/"
+   "url": "http://yswoman.or.kr/",
+   "former_name": "여수새일센터"
   },
   {
-   "name": "영암새일센터",
+   "name": "영암여성경력온센터",
    "phone": "061-463-9972",
    "address": "전남광주통합특별시 영암군 삼호읍 방아제로 64-1",
    "sido": "전남",
    "sigungu": "영암군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.yahrd.or.kr"
+   "url": "http://www.yahrd.or.kr",
+   "former_name": "영암새일센터"
   },
   {
-   "name": "장성새일센터",
+   "name": "장성여성경력온센터",
    "phone": "061-390-7636",
    "address": "전남광주통합특별시 장성군 영천로 200-0 (영천리)",
    "sido": "전남",
    "sigungu": "장성군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.jangseong.go.kr/home/saeil"
+   "url": "http://www.jangseong.go.kr/home/saeil",
+   "former_name": "장성새일센터"
   },
   {
-   "name": "화순새일센터",
+   "name": "화순여성경력온센터",
    "phone": "061-379-3977",
    "address": "전남광주통합특별시 화순군 화순읍 충의로 40",
    "sido": "전남",
    "sigungu": "화순군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://hwjob.co.kr/"
+   "url": "https://hwjob.co.kr/",
+   "former_name": "화순새일센터"
   },
   {
-   "name": "군산새일센터",
+   "name": "군산여성경력온센터",
    "phone": "063-468-0055",
    "address": "전북특별자치도 군산시 백토로 119-0 대주빌딩 2층",
    "sido": "전북",
    "sigungu": "군산시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.kswork.or.kr/"
+   "url": "http://www.kswork.or.kr/",
+   "former_name": "군산새일센터"
   },
   {
-   "name": "김제새일센터",
+   "name": "김제여성경력온센터",
    "phone": "063-540-4112",
    "address": "전북특별자치도 김제시 성산길 138-0 3층",
    "sido": "전북",
    "sigungu": "김제시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.gimje.go.kr"
+   "url": "http://www.gimje.go.kr",
+   "former_name": "김제새일센터"
   },
   {
-   "name": "남원새일센터",
+   "name": "남원여성경력온센터",
    "phone": "063-620-5280",
    "address": "전북특별자치도 남원시 요천로 1283-0 (조산동)",
    "sido": "전북",
    "sigungu": "남원시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.namwon.go.kr/index.do"
+   "url": "http://www.namwon.go.kr/index.do",
+   "former_name": "남원새일센터"
   },
   {
-   "name": "완주새일센터",
+   "name": "완주여성경력온센터",
    "phone": "063-262-1781",
    "address": "전라북도 완주군 삼례읍 삼례로 443",
    "sido": "전북",
    "sigungu": "완주군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.wanjusaeil.or.kr"
+   "url": "http://www.wanjusaeil.or.kr",
+   "former_name": "완주새일센터"
   },
   {
-   "name": "익산새일센터",
+   "name": "익산여성경력온센터",
    "phone": "063-853-5625",
    "address": "전북특별자치도 익산시 익산대로 460-0",
    "sido": "전북",
    "sigungu": "익산시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.iksanwomenwork.or.kr"
+   "url": "http://www.iksanwomenwork.or.kr",
+   "former_name": "익산새일센터"
   },
   {
-   "name": "전북광역새일센터",
+   "name": "전북광역여성경력온센터",
    "phone": "063-254-3712",
    "address": "전북특별자치도 전주시 덕진구 들사평로 38-0",
    "sido": "전북",
    "sigungu": "전주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.jbwc.re.kr/"
+   "url": "http://www.jbwc.re.kr/",
+   "former_name": "전북광역새일센터"
   },
   {
-   "name": "전북새일센터",
+   "name": "전북여성경력온센터",
    "phone": "063-254-3610",
    "address": "전북특별자치도 전주시 덕진구 들사평로 38-0 (덕진동1가 1257-8)",
    "sido": "전북",
    "sigungu": "전주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.jbwf.or.kr/"
+   "url": "http://www.jbwf.or.kr/",
+   "former_name": "전북새일센터"
   },
   {
-   "name": "전주새일센터",
+   "name": "전주여성경력온센터",
    "phone": "063-232-2352",
    "address": "전북특별자치도 전주시 완산구 장승배기로 213 (평화동1가) BYC빌딩 3층,4층",
    "sido": "전북",
    "sigungu": "전주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.jjwoman.or.kr/"
+   "url": "http://www.jjwoman.or.kr/",
+   "former_name": "전주새일센터"
   },
   {
-   "name": "정읍새일센터",
+   "name": "정읍여성경력온센터",
    "phone": "063-539-8216",
    "address": "전북특별자치도 정읍시 조곡천1길 7-0 (연지동)",
    "sido": "전북",
    "sigungu": "정읍시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "https://www.jeongeup.go.kr/index.jeongeup"
+   "url": "https://www.jeongeup.go.kr/index.jeongeup",
+   "former_name": "정읍새일센터"
   },
   {
-   "name": "서귀포새일센터",
+   "name": "서귀포여성경력온센터",
    "phone": "064-762-1400",
    "address": "제주특별자치도 서귀포시 부두로3 서귀포YWCA",
    "sido": "제주",
    "sigungu": "서귀포시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.sgpoywca.or.kr/"
+   "url": "http://www.sgpoywca.or.kr/",
+   "former_name": "서귀포새일센터"
   },
   {
-   "name": "한라새일센터",
+   "name": "한라여성경력온센터",
    "phone": "064-739-8920",
    "address": "제주특별자치도 서귀포시 신중로50, (KT빌딩 3층,법환동)",
    "sido": "제주",
    "sigungu": "서귀포시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.halla1919.com/"
+   "url": "http://www.halla1919.com/",
+   "former_name": "한라새일센터"
   },
   {
-   "name": "제주새일센터",
+   "name": "제주여성경력온센터",
    "phone": "064-753-8090",
    "address": "제주특별자치도 제주시 중앙로 165-0 고용복지플러스센터 4층",
    "sido": "제주",
    "sigungu": "제주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.jejuwoman.kr/"
+   "url": "http://www.jejuwoman.kr/",
+   "former_name": "제주새일센터"
   },
   {
-   "name": "공주새일센터",
+   "name": "공주여성경력온센터",
    "phone": "041-850-6061",
    "address": "충청남도 공주시 우금티로 753 (옥룡동) 국립공주대학교 옥룡캠퍼스 예술관 201호",
    "sido": "충남",
    "sigungu": "공주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.kongjusaeil.org"
+   "url": "http://www.kongjusaeil.org",
+   "former_name": "공주새일센터"
   },
   {
-   "name": "논산새일센터",
+   "name": "논산여성경력온센터",
    "phone": "041-736-6244",
    "address": "충청남도 논산시 중앙로398번길 29-9, (취암동)",
    "sido": "충남",
    "sigungu": "논산시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.nsjob.or.kr/"
+   "url": "http://www.nsjob.or.kr/",
+   "former_name": "논산새일센터"
   },
   {
-   "name": "당진새일센터",
+   "name": "당진여성경력온센터",
    "phone": "041-354-1919",
    "address": "충청남도 당진시 당진중앙1로 59 (읍내동) 당진시일자리종합지원센터(1층)",
    "sido": "충남",
    "sigungu": "당진시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.dangjin.go.kr/job.do"
+   "url": "http://www.dangjin.go.kr/job.do",
+   "former_name": "당진새일센터"
   },
   {
-   "name": "보령새일센터",
+   "name": "보령여성경력온센터",
    "phone": "041-935-9663",
    "address": "충청남도 보령시 한내로 11-0 (영동빌딩) 5층",
    "sido": "충남",
    "sigungu": "보령시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.brjob.or.kr/"
+   "url": "http://www.brjob.or.kr/",
+   "former_name": "보령새일센터"
   },
   {
-   "name": "부여새일센터",
+   "name": "부여여성경력온센터",
    "phone": "041-830-2920",
    "address": "충청남도 부여군 규암면 아름1로 64 2층 가족행복센터",
    "sido": "충남",
    "sigungu": "부여군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련",
     "창업"
    ],
-   "url": "https://www.buyeo.go.kr/html/saeil/"
+   "url": "https://www.buyeo.go.kr/html/saeil/",
+   "former_name": "부여새일센터"
   },
   {
-   "name": "서산새일센터",
+   "name": "서산여성경력온센터",
    "phone": "041-660-2710",
    "address": "충청남도 서산시 호수공원1로 22-0 5층 서산고용복지플러스센터",
    "sido": "충남",
    "sigungu": "서산시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://seosansaeil.kr"
+   "url": "http://seosansaeil.kr",
+   "former_name": "서산새일센터"
   },
   {
-   "name": "서천새일센터",
+   "name": "서천여성경력온센터",
    "phone": "041-953-8431",
    "address": "충청남도 서천군 서문로 38-0 가족누리센터 2층",
    "sido": "충남",
    "sigungu": "서천군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "직업교육훈련",
     "창업"
    ],
-   "url": "https://scsaeil.com"
+   "url": "https://scsaeil.com",
+   "former_name": "서천새일센터"
   },
   {
-   "name": "아산새일센터",
+   "name": "아산여성경력온센터",
    "phone": "041-570-5530",
    "address": "충청남도 아산시 배방읍 배방로 5 .",
    "sido": "충남",
    "sigungu": "아산시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://asansaeil.purun.or.kr"
+   "url": "http://asansaeil.purun.or.kr",
+   "former_name": "아산새일센터"
   },
   {
-   "name": "충남광역새일센터",
+   "name": "충남광역여성경력온센터",
    "phone": "041-404-1430",
    "address": "충청남도 예산군 삽교읍 의향로 359 4층",
    "sido": "충남",
@@ -2099,118 +2249,127 @@
     "경력단절예방",
     "창업"
    ],
-   "url": "http://www.cepa.or.kr/business/business.do?pm=4&ms=132"
+   "url": "http://www.cepa.or.kr/business/business.do?pm=4&ms=132",
+   "former_name": "충남광역새일센터"
   },
   {
-   "name": "천안새일센터",
+   "name": "천안여성경력온센터",
    "phone": "041-576-3060",
    "address": "충청남도 천안시 동남구 다가말2길 39-0 (다가동)",
    "sido": "충남",
    "sigungu": "천안시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.chwoman.or.kr/"
+   "url": "http://www.chwoman.or.kr/",
+   "former_name": "천안새일센터"
   },
   {
-   "name": "홍성새일센터",
+   "name": "홍성여성경력온센터",
    "phone": "041-630-9545",
    "address": "충청남도 홍성군 충서로1318번길 37-13 2층",
    "sido": "충남",
    "sigungu": "홍성군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "직업교육훈련",
     "창업"
    ],
-   "url": "https://www.hongseong.go.kr/saeil/index.do"
+   "url": "https://www.hongseong.go.kr/saeil/index.do",
+   "former_name": "홍성새일센터"
   },
   {
-   "name": "영동새일센터",
+   "name": "영동여성경력온센터",
    "phone": "043-745-7713",
    "address": "충청북도 영동군 영산로1길 17-1",
    "sido": "충북",
    "sigungu": "영동군",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.ywwc.or.kr"
+   "url": "http://www.ywwc.or.kr",
+   "former_name": "영동새일센터"
   },
   {
-   "name": "제천새일센터",
+   "name": "제천여성경력온센터",
    "phone": "043-645-3905",
    "address": "충청북도 제천시 숭의로 48-0 2층",
    "sido": "충북",
    "sigungu": "제천시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.jcwomenwork.or.kr"
+   "url": "http://www.jcwomenwork.or.kr",
+   "former_name": "제천새일센터"
   },
   {
-   "name": "청주새일센터",
+   "name": "청주여성경력온센터",
    "phone": "043-253-3400",
    "address": "충청북도 청주시 흥덕구 1순환로536번길 4-0",
    "sido": "충북",
    "sigungu": "청주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "경력단절예방",
     "직업교육훈련",
     "창업"
    ],
-   "url": "http://www.womanhouse.or.kr/"
+   "url": "http://www.womanhouse.or.kr/",
+   "former_name": "청주새일센터"
   },
   {
-   "name": "충북광역새일센터",
+   "name": "충북광역여성경력온센터",
    "phone": "043-215-9195",
    "address": "충청북도 청주시 청원구 오창읍 연구단지로 267 407호",
    "sido": "충북",
    "sigungu": "청주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력단절예방",
     "창업"
    ],
-   "url": "http://www.cbwoman.or.kr/"
+   "url": "http://www.cbwoman.or.kr/",
+   "former_name": "충북광역새일센터"
   },
   {
-   "name": "충북새일센터",
+   "name": "충북여성경력온센터",
    "phone": "043-217-9195",
    "address": "충청북도 청주시 청원구 오창읍 연구단지로 267 407호",
    "sido": "충북",
    "sigungu": "청주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "경력이음",
     "집단상담",
     "경력단절예방",
     "직업교육훈련"
    ],
-   "url": "http://www.cbwoman.or.kr/"
+   "url": "http://www.cbwoman.or.kr/",
+   "former_name": "충북새일센터"
   },
   {
-   "name": "충주새일센터",
+   "name": "충주여성경력온센터",
    "phone": "043-845-1991",
    "address": "충청북도 충주시 국원대로 13 (문화동) 충주고용복지플러스센터",
    "sido": "충북",
    "sigungu": "충주시",
    "services": [
-    "새일여성인턴",
+    "여성인턴",
     "집단상담",
     "직업교육훈련"
    ],
-   "url": "http://www.cjsaeil.or.kr"
+   "url": "http://www.cjsaeil.or.kr",
+   "former_name": "충주새일센터"
   }
  ],
  "saeil_edu": {

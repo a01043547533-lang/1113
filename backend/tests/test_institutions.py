@@ -27,7 +27,7 @@ def test_parse_saeil_page():
     assert rows[0] == {
         "name": "강동새일센터", "phone": "02-475-0108",
         "address": "서울특별시 강동구 양재대로 1458 (길동) 길동빌딩 5층, 6층 (길동)",
-        "sido": "서울", "sigungu": "강동구", "services": ["새일여성인턴", "경력이음", "직업교육훈련"],
+        "sido": "서울", "sigungu": "강동구", "services": ["여성인턴", "경력이음", "직업교육훈련"],
         "url": "https://gd.seoulwomanup.or.kr",          # 주석 속 옛 주소가 아니라 살아 있는 링크
     }
     assert rows[1]["sido"] == "광주" and rows[1]["url"] is None

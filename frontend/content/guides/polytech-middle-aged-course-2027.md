@@ -5,7 +5,7 @@ published: 2026-12-11
 order: 19
 cta_label: 우리 지역 시험 일정과 지원 기관 보기
 cta_url: /#search
-revision: 2
+revision: 3
 ---
 
 **한국폴리텍대학 중장년특화과정**은 만 40세 이상이 4개월 동안 기술을 배워 재취업이나 직무 전환을 준비하는 과정입니다. 교육비는 전액 국비로 지원되고 훈련수당도 지급됩니다.
@@ -81,7 +81,7 @@ revision: 2
 ## 다른 길과 비교하기
 
 - 원하는 학원 과정을 직접 고르고 싶다면 [국민내일배움카드](/guide/tomorrow-learning-card-50s/)가 맞습니다.
-- 여성이라면 [여성새로일하기센터 직업훈련](/guide/saeil-center-training-2026/)도 함께 볼 만합니다.
+- 여성이라면 [여성경력온센터(옛 새일센터) 직업훈련](/guide/saeil-center-training-2026/)도 함께 볼 만합니다.
 - 교육을 마치고 자격증 시험까지 볼 계획이라면 [상시 기능사 시험](/guide/always-open-craftsman-exams/)과 [50·60대가 많이 따는 자격증](/guide/50s-60s-popular-certificates/)을 참고하세요.
 
 ## 출처와 한계

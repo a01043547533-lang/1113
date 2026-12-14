@@ -419,12 +419,12 @@ export function TrainingTab({ data, sido, free, centers, onCenters }) {
     <div>
       {free && <FreeStrip free={free} sido={sido} />}
       {data.error ? (
-        <Alert title="국비 교육 과정을 불러오지 못했어요.">잠시 후 다시 시도해 주세요. 아래 폴리텍·새일센터 안내는 그대로 볼 수 있어요.</Alert>
+        <Alert title="국비 교육 과정을 불러오지 못했어요.">잠시 후 다시 시도해 주세요. 아래 폴리텍·여성경력온센터 안내는 그대로 볼 수 있어요.</Alert>
       ) : (
         <>
           <h3 className="tab-title">{sido}에서 3개월 안에 시작하는 ‘{data.keyword}’ 국비 과정</h3>
           <p className="tab-note">내일배움카드로 들을 수 있는 과정입니다. 만족도가 높고 개강이 가까운 과정이 위에 있어요.</p>
-          {items.length === 0 && <p className="empty">지금은 시작 예정인 과정이 없어요. 아래 폴리텍·새일센터 과정이나 다른 분야를 확인해 보세요.</p>}
+          {items.length === 0 && <p className="empty">지금은 시작 예정인 과정이 없어요. 아래 폴리텍·여성경력온센터 과정이나 다른 분야를 확인해 보세요.</p>}
           <div className="cards">
             {items.slice(0, shown).map((t) => <TrainingCard key={t.id + t.round} t={t} />)}
           </div>
@@ -439,7 +439,7 @@ export function TrainingTab({ data, sido, free, centers, onCenters }) {
 // ================================================================ 무료·국비 교육 기관: 폴리텍 중장년 과정, 새일센터 직업교육
 // 안내 문구는 2026-11-30 각 공식 누리집에서 확인한 내용만 쓴다(backend/app/institutions.py 참고).
 const POLY_COURSE = { long: "중장년특화(장기)", intensive: "중장년특화(집중)", women: "여성재취업" };
-const SAEIL_TAGS = ["직업교육훈련", "새일여성인턴", "창업"];   // 구직자에게 바로 쓸모 있는 서비스만 표시
+const SAEIL_TAGS = ["직업교육훈련", "여성인턴", "창업"];   // 구직자에게 바로 쓸모 있는 서비스만 표시
 const fieldName = (f) => f.replaceAll(",", "·");
 
 function FreeStrip({ free, sido }) {
@@ -449,7 +449,7 @@ function FreeStrip({ free, sido }) {
     <a className="free-strip" href="#free-training">
       <span className="free-strip-text">
         <strong>만 40세 이상 미취업자라면 폴리텍 중장년 과정은 교육비·기숙사비까지 전액 국가 지원이에요</strong>
-        <span className="sub">폴리텍 캠퍼스 {where} · 여성이라면 새일센터 국비 직업교육도 있어요</span>
+        <span className="sub">폴리텍 캠퍼스 {where} · 여성이라면 여성경력온센터 국비 직업교육도 있어요</span>
       </span>
       <span className="free-strip-go" aria-hidden="true">↓</span>
     </a>
@@ -516,13 +516,13 @@ function SaeilEduBlock({ s, sido, centers, onCenters }) {
       <header className="inst-head">
         <span className="inst-mark"><SiteMark icon="saeil" /></span>
         <div>
-          <h4>여성새로일하기센터 직업교육 <span className="pillsm">여성 구직자</span></h4>
+          <h4>여성경력온센터(옛 새일센터) 직업교육 <span className="pillsm">여성 구직자</span></h4>
           <p className="sub">취업할 뜻이 분명한 구직 여성을 위한 국비 직업교육. 센터에서 상담·면접을 거쳐 뽑아요.</p>
         </div>
       </header>
       <ul className="inst-points">
         <li>
-          {s.year}년 {sido} 새일센터에서 <b>{num(s.local)}개</b> 과정이 열렸어요
+          {s.year}년 {sido} 여성경력온센터에서 <b>{num(s.local)}개</b> 과정이 열렸어요
           {hit.length > 0 && <>. 고른 분야와 가까운 과정은 {hit.map((f) => `‘${fieldName(f.name)}’ ${f.count}개`).join(", ")}</>}
           {s.fields.length > 0 && hit.length === 0 && <>. 고른 분야와 가까운 과정은 없었어요</>}.
         </li>
@@ -531,9 +531,9 @@ function SaeilEduBlock({ s, sido, centers, onCenters }) {
         )}
       </ul>
       <div className="inst-btns">
-        <a className="btn btn-ghost" href={s.url} target="_blank" rel="noreferrer">새일센터 교육 찾기 →</a>
+        <a className="btn btn-ghost" href={s.url} target="_blank" rel="noreferrer">여성경력온센터 교육 찾기 →</a>
         {centers?.count > 0 && (
-          <button type="button" className="btn btn-ghost" onClick={onCenters}>{sido} 새일센터 {centers.count}곳 연락처 보기</button>
+          <button type="button" className="btn btn-ghost" onClick={onCenters}>{sido} 여성경력온센터 {centers.count}곳 연락처 보기</button>
         )}
       </div>
     </article>
@@ -561,7 +561,7 @@ function SaeilCenters({ data, sido }) {
   if (!data?.count) return null;
   return (
     <div id="saeil-centers" className="saeil-sec">
-      <h3 className="tab-title">여성이라면: {sido} 여성새로일하기센터 <span className="count">{data.count}곳</span></h3>
+      <h3 className="tab-title">여성이라면: {sido} 여성경력온센터(옛 새일센터) <span className="count">{data.count}곳</span></h3>
       <p className="tab-note">
         여성 구직자를 위한 정부 취업 지원 기관이에요. 직업상담, 구인·구직 연결, 국비 직업교육, 인턴십,
         {" "}취업 후 관리까지 한곳에서 도와줘요. 전화로 상담부터 잡으세요.
@@ -587,7 +587,7 @@ function SaeilCenters({ data, sido }) {
       <More total={data.items.length} shown={shown} onMore={() => setShown(shown + 12)} />
       <p className="inst-foot sub">
         전국 대표 전화 <a href={`tel:${data.phone}`}>{data.phone}</a>
-        {" "}· <a href={data.links.find} target="_blank" rel="noreferrer">새일센터 찾기 원문</a>
+        {" "}· <a href={data.links.find} target="_blank" rel="noreferrer">여성경력온센터 찾기 원문</a>
       </p>
     </div>
   );
@@ -684,7 +684,7 @@ export function JobsTab({ senior, agencies, events, links, sido, saeil }) {
   // 이 탭은 묶음이 여러 개라 길다. 맨 위에 묶음 이름을 단추로 늘어놓아 바로 내려갈 수 있게 한다.
   const jumps = [
     items.length > 0 && ["job-events", "채용행사"],
-    saeil?.count > 0 && ["saeil-centers", "새일센터"],
+    saeil?.count > 0 && ["saeil-centers", "여성경력온센터"],
     ags.length > 0 && ["job-agencies", "노인일자리 기관"],
     ["job-links", "다른 사이트"],
   ].filter(Boolean);
