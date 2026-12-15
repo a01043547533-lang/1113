@@ -116,7 +116,13 @@ export function loadGuidesFromFiles(dir = GUIDES_DIR) {
 // 본문 변환(HTML 은 실행하지 않고 글자로, 위험한 주소는 링크로 만들지 않음)은 관리자 미리보기와 같은 함수를 쓴다
 export const md = renderMarkdown;
 
-function page(site, { title, description, urlPath, body, jsonld, type = "article", scripts = [] }) {
+// 애드센스 사이트 확인·광고 코드(게시자 pub-3024973723497527). 오류(404) 화면에는 넣지 않는다(광고 정책).
+const ADSENSE_CLIENT = "ca-pub-3024973723497527";
+const ADSENSE_HEAD = `<meta name="google-adsense-account" content="${ADSENSE_CLIENT}" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>
+`;
+
+function page(site, { title, description, urlPath, body, jsonld, type = "article", scripts = [], ads = true }) {
   return `<!doctype html>
 <html lang="ko">
 <head>
@@ -140,7 +146,7 @@ function page(site, { title, description, urlPath, body, jsonld, type = "article
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="/guide/guide.css" />
 <link rel="alternate" type="application/rss+xml" title="${NAME} 가이드" href="${site}/rss.xml" />
-<script src="/hit.js" defer></script>
+${ads ? ADSENSE_HEAD : ""}<script src="/hit.js" defer></script>
 <script src="/guide/share.js" defer></script>
 ${scripts.map((s) => `<script src="${s}" defer></script>\n`).join("")}${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>\n` : ""}</head>
 <body>
@@ -248,7 +254,7 @@ ${md(body)}
   // 없는 주소로 들어온 방문자에게 보여 줄 화면. 이 파일이 없으면 호스팅의 영어 오류 글자만 나온다.
   // 검색에는 잡히지 않게 하고(noindex), 정해진 주소(canonical)는 두지 않는다.
   write(path.join(outDir, "404.html"), page(site, {
-    title: `페이지를 찾을 수 없습니다 | ${NAME}`, description: "주소가 바뀌었거나 없는 페이지입니다.", urlPath: "/", type: "website",
+    title: `페이지를 찾을 수 없습니다 | ${NAME}`, description: "주소가 바뀌었거나 없는 페이지입니다.", urlPath: "/", type: "website", ads: false,
     body: `<section class="g-list"><h1>페이지를 찾을 수 없습니다</h1><p class="g-lead">주소가 바뀌었거나 없는 페이지입니다. 아래에서 다시 찾아보세요.</p>
 <ul><li><a href="/"><strong>처음 화면</strong><span>사는 곳과 관심 분야로 교육·자격증·채용공고 찾기</span></a></li>${guides.length ? `<li><a href="/guide/"><strong>가이드</strong><span>자격증·국비 교육·재취업 정보 글 모음</span></a></li>` : ""}</ul></section>`,
   }).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />'));
