@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     KEYWORD_SITE: str = "jobmatch"           # keyword_queue·keyword_seeds 의 site 값
     ANTHROPIC_API_KEY: str = ""
     POST_MODEL: str = "claude-opus-5-5"
+    # 2026-12-19 사용자 지시 "모든 블로그를 오픈ai로 api변경": OPENAI_API_KEY 가 있으면 자동 글 작성을 OpenAI 로 한다.
+    OPENAI_API_KEY: str = ""
+    OPENAI_MODEL: str = "gpt-6.2-sol"
+    OPENAI_EFFORT: str = "medium"
 
 
 @lru_cache

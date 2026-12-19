@@ -193,3 +193,38 @@ def test_rotation_falls_back_to_the_top_keyword_when_only_recent_seeds_are_waiti
     asyncio.run(autowrite.write_one(store, settings()))
     asyncio.run(autowrite.write_one(store, settings()))
     assert written == ["조리 기능사", "일식 조리 기능사"]      # 멈추지 않는다
+
+
+def test_openai_citations_become_parts_that_assemble_with_source_links():
+    text = DRAFT_HEAD + "## 받을 수 있는 사람\n\n이직 전 18개월 동안 피보험 단위기간이 180일 이상이어야 합니다. 하루 상한액은 6만 6천 원입니다.\n"
+    cited = "이직 전 18개월 동안 피보험 단위기간이 180일 이상이어야 합니다."
+    end = text.index(cited) + len(cited)
+    data = {"output": [
+        {"type": "web_search_call", "status": "completed"},
+        {"type": "message", "content": [{"type": "output_text", "text": text, "annotations": [
+            {"type": "url_citation", "start_index": text.index(cited), "end_index": end, "url": SRC["url"], "title": SRC["title"]}]}]},
+    ]}
+    parts = autowrite.openai_parts(data)
+    assert "".join(p["text"] for p in parts) == text
+    assert parts[0]["citations"] == [SRC] and parts[0]["text"].endswith(cited)
+    body = autowrite.assemble(parts, today="2026-12-19")["body_md"]
+    assert f"[출처: {SRC['title']}]({SRC['url']})" in body
+    assert f"6만 6천 원입니다. {MARK}" in body
+
+
+def test_write_one_uses_openai_when_its_key_is_set(monkeypatch):
+    called = {}
+
+    async def fake_openai(s, keyword, recent):
+        called["openai"] = keyword
+        return blocks((DRAFT_HEAD + "본문입니다.\n", []))
+
+    async def never(*a):
+        raise AssertionError("Claude 를 부르면 안 됩니다")
+
+    monkeypatch.setattr(autowrite, "ask_openai", fake_openai)
+    monkeypatch.setattr(autowrite, "ask_claude", never)
+    store = MemoryStore()
+    waiting(store, "실업급여 조건")
+    out = asyncio.run(autowrite.write_one(store, make_settings(OPENAI_API_KEY="o")))
+    assert out["written"] and called["openai"] == "실업급여 조건"

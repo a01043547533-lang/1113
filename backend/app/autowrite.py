@@ -139,6 +139,81 @@ async def ask_claude(settings: Settings, keyword: str, recent_titles: list[str])
     raise RuntimeError("검색이 끝나지 않아 원고를 받지 못했습니다.")
 
 
+# OpenAI 가격(1백만 토큰당 달러: 입력, 출력, 캐시된 입력). OpenAI 가격 페이지 2026-12-18 기준. 웹 검색은 한 번에 $0.01.
+OPENAI_PRICE = {"gpt-6.3-astra": (8, 40, 0.4), "gpt-6.2-sol": (2, 10, 0.1), "gpt-6.1-terra": (1, 5, 0.05), "gpt-6-luna": (0.1, 0.5, 0.01)}
+
+
+def openai_parts(data: dict) -> list[dict]:
+    """Responses API 답을 ask_claude 와 같은 꼴([{"type","text","citations"}])로 바꾼다.
+    url_citation 은 인용한 글자가 끝나는 곳에서 조각을 끊어 그 조각에 붙인다."""
+    parts: list[dict] = []
+    for item in data.get("output") or []:
+        if item.get("type") != "message":
+            continue
+        for c in item.get("content") or []:
+            if c.get("type") != "output_text":
+                continue
+            text = c.get("text") or ""
+            notes = sorted((a for a in c.get("annotations") or [] if a.get("type") == "url_citation" and a.get("url")),
+                           key=lambda a: a.get("end_index", 0))
+            pos = 0
+            for a in notes:
+                end = max(pos, min(len(text), int(a.get("end_index", 0))))
+                cite = {"url": a["url"], "title": a.get("title") or ""}
+                if end > pos:
+                    parts.append({"type": "text", "text": text[pos:end], "citations": [cite]})
+                    pos = end
+                elif parts:
+                    parts[-1]["citations"].append(cite)
+            if pos < len(text):
+                parts.append({"type": "text", "text": text[pos:], "citations": []})
+    return parts
+
+
+async def ask_openai(settings: Settings, keyword: str, recent_titles: list[str]) -> list[dict]:
+    """OpenAI(Responses API, 공식 누리집으로 좁힌 웹 검색)에게 원고를 받아 ask_claude 와 같은 꼴로 돌려준다."""
+    import httpx
+
+    if not settings.OPENAI_API_KEY:
+        raise RuntimeError("OPENAI_API_KEY 환경 변수가 비어 있습니다.")
+    body = {
+        "model": settings.OPENAI_MODEL or "gpt-6.2-sol",
+        "instructions": SYSTEM,
+        "input": _user_prompt(keyword, recent_titles, _today()),
+        "tools": [{"type": "web_search", "filters": {"allowed_domains": OFFICIAL_DOMAINS},
+                   "user_location": {"type": "approximate", "country": "KR", "timezone": "Asia/Seoul"}}],
+        "reasoning": {"effort": settings.OPENAI_EFFORT or "medium"},
+        "max_output_tokens": 16000,
+        "store": False,
+    }
+    async with httpx.AsyncClient(timeout=TIME_BUDGET) as client:
+        res = await client.post("https://api.openai.com/v1/responses", json=body,
+                                headers={"Authorization": f"Bearer {settings.OPENAI_API_KEY}"})
+    if res.status_code != 200:
+        raise RuntimeError(f"OpenAI {res.status_code}: {res.text[:300]}")
+    data = res.json()
+    if data.get("status") == "incomplete":
+        raise RuntimeError(f"원고가 끝나지 않았습니다({(data.get('incomplete_details') or {}).get('reason', '이유 없음')}).")
+    u = data.get("usage") or {}
+    searches = sum(1 for o in data.get("output") or [] if o.get("type") == "web_search_call")
+    price = OPENAI_PRICE.get(body["model"])
+    if price:
+        cached = (u.get("input_tokens_details") or {}).get("cached_tokens", 0)
+        cost = ((u.get("input_tokens", 0) - cached) * price[0] + cached * price[2] + u.get("output_tokens", 0) * price[1]) / 1e6 + searches * 0.01
+        print(f"OpenAI {body['model']}: 입력 {u.get('input_tokens', 0)} · 출력 {u.get('output_tokens', 0)} 토큰 · 검색 {searches}번 · 약 ${cost:.3f}")
+    parts = openai_parts(data)
+    if not parts:
+        raise RuntimeError("OpenAI 가 원고를 주지 않았습니다.")
+    return parts
+
+
+async def ask_model(settings: Settings, keyword: str, recent_titles: list[str]) -> list[dict]:
+    """OPENAI_API_KEY 가 있으면 OpenAI, 없으면 Claude."""
+    if settings.OPENAI_API_KEY:
+        return await ask_openai(settings, keyword, recent_titles)
+    return await ask_claude(settings, keyword, recent_titles)
+
+
 # ---------------------------------------------------------------- 원고 정리
 
 def _slug(raw: str) -> str:
@@ -273,7 +348,7 @@ async def write_one(store, settings: Settings) -> dict:
     try:
         recent = [g["title"] for g in store.list_guides()]
         today = _today()
-        draft = assemble(await ask_claude(settings, keyword, recent), today)
+        draft = assemble(await ask_model(settings, keyword, recent), today)
         slug = _free_slug(store, draft["slug"] or f"guide-{today}")
         store.create_guide({
             "slug": slug, "title": draft["title"], "description": draft["description"], "body_md": draft["body_md"],
