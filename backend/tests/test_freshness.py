@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 
 from app import freshness
 from app.main import app
+from tests.conftest import make_settings
 
 
 def test_status_lists_sources_and_marks():
@@ -21,8 +22,11 @@ def _items(client):
     return {i["key"]: i for i in client.get("/api/status").json()["items"]}
 
 
-def test_status_shares_marks_between_server_instances(admin):
+def test_status_shares_marks_between_server_instances(admin, monkeypatch):
     """서버가 여러 대로 나뉘어 돌아도(Vercel) 다른 서버가 받아 온 시각이 보인다."""
+    # /api/status 는 공공데이터포털 인증키가 없으면 설명을 '인증키가 없어 받지 않습니다'로 바꾼다.
+    # 시험을 돌리는 컴퓨터에 키가 있든 없든 결과가 같도록, 키가 있는 서버로 고정한다.
+    monkeypatch.setattr("app.routers.hub.get_settings", lambda: make_settings(DATA_GO_KR_KEY="test-key"))
     freshness.reset()
     freshness.mark("qnet_schedule")
     freshness.set_note("senior_jobs", "가장 최근 공고 12월 1일 등록")

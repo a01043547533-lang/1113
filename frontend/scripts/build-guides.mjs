@@ -82,7 +82,7 @@ function pager(cur, total) {
   for (let n = start; n <= end; n++) {
     nums.push(n === cur
       ? `<a href="${pageUrl(n)}" aria-current="page">${n}</a>`
-      : `<a href="${pageUrl(n)}" aria-label="${n}쪽">${n}</a>`);
+      : `<a href="${pageUrl(n)}" aria-label="${n} 쪽">${n}</a>`);
   }
   const prev = cur > 1 ? `<a class="g-pg-step" href="${pageUrl(cur - 1)}">‹ 이전</a>` : "";
   const next = cur < total ? `<a class="g-pg-step" href="${pageUrl(cur + 1)}">다음 ›</a>` : "";

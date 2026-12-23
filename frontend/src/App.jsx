@@ -257,7 +257,7 @@ export default function App() {
 
       <header className="nav">
         <div className="wrap nav-in">
-          <a href="/" className="nav-logo" aria-label="50+ 재취업 길잡이 처음 화면"><Logo /></a>
+          <a href="/" className="nav-logo" aria-label="재취업 길잡이50+ 처음 화면"><Logo /></a>
           <nav className="nav-links" aria-label="주요 메뉴">
             <button type="button" onClick={() => openArea("trainings")}>국비 교육</button>
             <button type="button" onClick={() => openArea("exams")}>자격증 시험</button>
@@ -484,7 +484,7 @@ export default function App() {
             <div className="wrap">
               <div className="hg-head">
                 <h2 id="hg-title">재취업 가이드</h2>
-                <a href="/guide/" className="hg-all">전체 보기 <Arrow size={16} /></a>
+                <a href="/guide/" className="hg-all">가이드 전체 보기 <Arrow size={16} /></a>
               </div>
               <p className="hg-lead">공공 데이터를 직접 모아 분석한 글입니다. 글마다 출처와 확인한 날짜를 적습니다.</p>
               <ul className="hg-list">

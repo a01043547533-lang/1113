@@ -25,7 +25,8 @@ p, li { text-wrap: pretty; }
 .g-nav { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .g-nav-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; max-width: 1100px; }
 .g-logo { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; letter-spacing: -0.03em; }
-.g-logo sup { font-size: 12px; color: var(--teal); margin-left: 1px; }
+/* 흰 바탕에서 글자 대비 4.5:1 이상이 되게 진한 청록을 쓴다(#0d8f7f 는 3.99:1 로 모자랐다). */
+.g-logo sup { font-size: 12px; color: var(--teal-ink); margin-left: 1px; }
 .g-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 18px; }
 .g-bars i { display: block; width: 5px; border-radius: 1.5px; }
 .g-bars i:nth-child(1) { height: 8px; background: var(--mint); }

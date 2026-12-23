@@ -143,7 +143,9 @@ def test_write_from_another_site_is_refused(owner, deploys):
 
 
 def test_status_reports_counts_and_whether_keys_exist(owner, deploys):
-    owner.use(WORK24_JOB_KEY="secret-key-value", DEPLOY_HOOK_URL="https://hook.example/x")
+    # 나머지 두 키는 빈 값으로 고정한다(시험을 돌리는 컴퓨터의 환경 변수에 키가 있어도 결과가 같게).
+    owner.use(WORK24_JOB_KEY="secret-key-value", DEPLOY_HOOK_URL="https://hook.example/x",
+              WORK24_TRAINING_KEY="", DATA_GO_KR_KEY="")
     owner.client.post(G, json=body("pub-guide", status="published"))
     owner.client.post(G, json=body("draft-guide"))
     r = owner.client.get("/api/admin/status")
