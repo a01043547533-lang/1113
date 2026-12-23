@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { build, loadGuidesFromFiles } from "./build-guides.mjs";
+import { ADS_WAIT_SCRIPT, build, loadGuidesFromFiles } from "./build-guides.mjs";
 
 const SITE = "https://jobmatch50.biz";
 
@@ -283,4 +283,24 @@ test("게시판 2쪽부터는 h1 에 쪽 번호가 붙어 쪽마다 제목이 �
   await build({ outDir: out, site: SITE, guides: many(20), today: "2026-12-03" });
   assert.equal(headings(read(out, "guide/index.html"))[0][1], "재취업 가이드");
   assert.equal(headings(read(out, "guide/page/2/index.html"))[0][1], "재취업 가이드 2쪽");
+});
+
+test("광고 요청은 방문자가 화면을 처음 건드린 뒤에 시작하고, 애드센스 코드는 그대로 남는다", async () => {
+  const out = await built();
+  const home = fs.readFileSync(path.resolve(import.meta.dirname, "..", "index.html"), "utf8");
+  const AD = 'src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3024973723497527"';
+  const pages = [["index.html(첫 화면)", home]];
+  for (const p of ["guide/index.html", "guide/sample-guide/index.html", "privacy/index.html", "about/index.html", "contact/index.html"]) pages.push([p, read(out, p)]);
+  for (const [name, html] of pages) {
+    const wait = html.indexOf(`<script>${ADS_WAIT_SCRIPT}</script>`), ad = html.indexOf(AD);
+    assert.ok(ad > 0, `${name}: 애드센스 코드가 있어야 한다`);
+    assert.ok(wait > 0 && wait < ad, `${name}: 광고 요청을 멈춰 두는 코드가 애드센스 코드보다 앞에 있어야 한다`);
+    assert.ok(html.includes('<meta name="google-adsense-account" content="ca-pub-3024973723497527" />'), `${name}: 사이트 확인 태그`);
+  }
+  // 구글 공식 설정: 1이면 광고 요청을 멈추고 0이면 다시 보낸다. 0으로 돌리는 코드가 없으면 광고가 영영 나오지 않는다.
+  assert.match(ADS_WAIT_SCRIPT, /pauseAdRequests/);
+  assert.match(ADS_WAIT_SCRIPT, /\[k\]=1/);
+  assert.match(ADS_WAIT_SCRIPT, /\[k\]=0/);
+  for (const ev of ["scroll", "touchstart", "pointerdown", "keydown"]) assert.ok(ADS_WAIT_SCRIPT.includes(`"${ev}"`), ev);
+  assert.ok(!read(out, "404.html").includes("adsbygoogle"), "오류 화면에는 광고 코드가 없어야 한다");
 });

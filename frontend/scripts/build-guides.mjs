@@ -121,7 +121,13 @@ export const md = renderMarkdown;
 
 // 애드센스 사이트 확인·광고 코드(게시자 pub-3024973723497527). 오류(404) 화면에는 넣지 않는다(광고 정책).
 const ADSENSE_CLIENT = "ca-pub-3024973723497527";
+// 광고 요청을 방문자가 화면을 처음 건드릴 때(스크롤·터치·클릭·키)까지 멈춰 둔다. 애드센스 코드는 그대로 두고, 구글이 안내하는
+// 공식 설정(pauseAdRequests: 1이면 멈춤, 0이면 다시 보냄)만 쓴다. 화면을 열자마자 광고 요청이 나가면 다른 회사 쿠키가 먼저
+// 심어져 Lighthouse 권장사항(Best Practices) 두 항목이 감점됐다(2026-12-23 확인).
+// 첫 화면(frontend/index.html)에도 같은 글자가 그대로 들어 있어야 한다(build.test.mjs 가 확인).
+export const ADS_WAIT_SCRIPT = `(function(){var w=window,k="pauseAdRequests",ev=["scroll","wheel","touchstart","pointerdown","keydown"];(w.adsbygoogle=w.adsbygoogle||[])[k]=1;function go(){(w.adsbygoogle=w.adsbygoogle||[])[k]=0;ev.forEach(function(e){w.removeEventListener(e,go,true)})}ev.forEach(function(e){w.addEventListener(e,go,{capture:true,passive:true})})})();`;
 const ADSENSE_HEAD = `<meta name="google-adsense-account" content="${ADSENSE_CLIENT}" />
+<script>${ADS_WAIT_SCRIPT}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>
 `;
 
