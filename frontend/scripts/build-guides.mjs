@@ -28,7 +28,10 @@ const NAMED_BOTS = [
   "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User",
   "PerplexityBot", "Perplexity-User", "Amazonbot", "meta-externalagent", "CCBot",
 ];
-const ROBOTS_RULES = "Allow: /\nDisallow: /api/\nDisallow: /admin/";
+// /api/ 전체를 막으면 첫 화면이 자료(/api/meta·status·highlights·hub·cert)를 받지 못해, 구글이 숫자가 비어 있는
+// 화면을 본다(서치 콘솔 '크롤링된 페이지'에 "robots.txt에서 Googlebot이 차단됨"으로 나왔다). 그래서 관리자·예약 작업·
+// 방문 기록 주소만 막는다. API 응답(JSON)이 검색 결과에 뜨지 않게 하는 일은 vercel.json 의 X-Robots-Tag: noindex 가 맡는다.
+const ROBOTS_RULES = "Allow: /\nDisallow: /admin/\nDisallow: /api/admin/\nDisallow: /api/cron/\nDisallow: /api/hit";
 // 검색엔진 소유 확인처럼 robots.txt 에 그대로 덧붙일 줄(예: 다음 웹마스터도구 인증 줄). 없어도 된다.
 const ROBOTS_EXTRA_FILE = path.join(ROOT, "content", "robots-extra.txt");
 // 필수 페이지: 바닥글과 sitemap 에 이 순서로 들어간다

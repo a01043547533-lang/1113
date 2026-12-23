@@ -25,7 +25,10 @@ test("robots.txt 가 검색·AI 로봇을 이름으로 허용하면서 관리자
     const group = groups.find((g) => g.split("\n").some((line) => line.trim() === `User-agent: ${bot}`));
     assert.ok(group, `${bot} 가 없습니다`);
     // 이름으로 적힌 로봇은 '*' 묶음을 읽지 않으므로, 막는 줄을 그 묶음에도 적어야 한다
-    assert.ok(group.includes("Disallow: /admin/") && group.includes("Disallow: /api/") && group.includes("Allow: /"), bot);
+    assert.ok(group.includes("Disallow: /admin/") && group.includes("Disallow: /api/admin/") && group.includes("Disallow: /api/cron/")
+      && group.includes("Disallow: /api/hit") && group.includes("Allow: /"), bot);
+    // 첫 화면이 자료를 받아야 하므로 /api/ 전체는 막지 않는다
+    assert.ok(!group.split("\n").some((line) => line.trim() === "Disallow: /api/"), bot);
   }
   assert.ok(groups.some((g) => g.includes("User-agent: *") && g.includes("Disallow: /admin/")));
   assert.ok(robots.includes(`Sitemap: ${SITE}/sitemap.xml`));

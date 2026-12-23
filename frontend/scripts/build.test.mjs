@@ -37,13 +37,19 @@ test("개인정보처리방침에 광고 쿠키 안내와 끄는 방법, 문의�
   for (const word of ["쿠키", "adssettings.google.com", "aboutads.info", "cdhlove2@naver.com"]) assert.ok(html.includes(word), word);
 });
 
-test("sitemap 에 필수 페이지가 들어가고 robots 가 관리자·API 를 막는다", async () => {
+test("sitemap 에 필수 페이지가 들어가고 robots 가 관리자·예약 작업·방문 기록만 막는다", async () => {
   const out = await built();
   const sitemap = read(out, "sitemap.xml");
   for (const name of ["privacy", "about", "contact"]) assert.ok(sitemap.includes(`<loc>${SITE}/${name}/</loc>`), name);
   const robots = read(out, "robots.txt");
   assert.ok(robots.includes("Disallow: /admin/"));
-  assert.ok(robots.includes("Disallow: /api/"));
+  for (const rule of ["Disallow: /api/admin/", "Disallow: /api/cron/", "Disallow: /api/hit"]) assert.ok(robots.includes(rule), rule);
+  // 첫 화면이 자료(/api/meta·status·highlights)를 받아야 구글이 숫자가 채워진 화면을 본다: /api/ 전체는 막지 않는다
+  assert.ok(!robots.split("\n").some((line) => line.trim() === "Disallow: /api/"));
+  // 대신 API 응답은 검색 결과에 뜨지 않게 색인 금지 헤더를 붙인다(vercel.json)
+  const vercel = JSON.parse(fs.readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"));
+  const apiHeaders = vercel.headers.find((h) => h.source === "/api/(.*)");
+  assert.ok(apiHeaders?.headers.some((h) => h.key === "X-Robots-Tag" && h.value.includes("noindex")));
 });
 
 test("만들어진 모든 페이지 바닥글에 필수 페이지 링크가 있다", async () => {
