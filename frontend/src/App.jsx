@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Arrow, HeroTiles, Icon, Logo, SIGNS, agoText } from "./art.jsx";
 import Footer, { useStatus } from "./footer.jsx";
 import { AlbaTab, ExamTab, JobsTab, LinkGrid, TrainingTab } from "./sections.jsx";
+import { resultSearch, resultUrl, shareTitle } from "./shared/result-link.js";
 
 // 신청·접수 바로 가기. 주소는 2026-11-14에 직접 열어 확인했다(각 기관이 주소를 바꾸면 여기만 고친다).
 // - 고용24 발급안내 페이지 안에 '발급신청' 버튼이 있다. 훈련 통합검색 = '훈련 찾기·신청' 메뉴.
@@ -150,6 +151,9 @@ function tabCount(key, data) {
 export default function App() {
   const init = readUrl();
   const [meta, setMeta] = useState({ sido: FALLBACK_SIDO, presets: FALLBACK_PRESETS });
+  // 조건은 두 가지를 따로 둔다.
+  // ① 입력 중인 조건(sido, preset): 입력 칸에 골라 둔 값. 아직 찾지 않았을 수 있다. 찾기 요청에만 쓴다.
+  // ② 마지막으로 찾는 데 성공한 조건(data.query): 화면에 보이는 결과의 조건. 결과 제목·주소·공유는 모두 이것만 본다.
   const [sido, setSido] = useState(init.sido || "서울");
   const [preset, setPreset] = useState(init.preset || FALLBACK_PRESETS[0]);
   const [tab, setTab] = useState(TABS.some(([k]) => k === init.tab) ? init.tab : "exams");
@@ -183,9 +187,12 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function syncUrl(extra = {}) {
-    const p = new URLSearchParams({ sido, preset, tab, ...extra });
-    window.history.replaceState(null, "", "?" + p.toString());
+  // 주소는 화면에 보이는 결과(②)와 탭을 가리킨다. 입력 칸의 값(①)은 쓰지 않는다.
+  // found: 방금 받은 응답의 조건. 상태(data)에 아직 반영되기 전에 부를 때 넘긴다.
+  // 찾은 결과가 없으면 주소를 건드리지 않는다(찾지도 않은 조건이 주소에 들어가면 새로고침 때 그 조건으로 찾게 된다).
+  function syncUrl(t = tab, found = data?.query) {
+    const next = resultSearch(found, t);
+    if (next) window.history.replaceState(null, "", next);
   }
 
   // nextTab: 첫 화면에서 누른 버튼(자격증 시험 / 국비 교육 …). 없으면 지금 탭 그대로(주소로 들어온 경우, Enter).
@@ -196,11 +203,13 @@ export default function App() {
     setPending(t);
     setLoading(true);
     setError("");
-    syncUrl({ tab: t });
+    syncUrl(t);   // 응답이 오기 전: 화면에 남아 있는 앞 결과의 조건은 그대로 두고 탭만 맞춘다
     try {
       const r = await fetch("/api/hub?" + new URLSearchParams({ sido, preset }).toString());
       if (!r.ok) throw new Error(String(r.status));
-      setData(await r.json());
+      const next = await r.json();
+      setData(next);
+      syncUrl(t, next.query);   // 찾는 데 성공한 뒤에야 주소가 새 조건으로 바뀐다(실패하면 바뀌지 않는다)
       statusApi.refresh();   // 방금 받은 자료의 갱신 시각 반영
       requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch {
@@ -211,13 +220,15 @@ export default function App() {
     }
   }
 
-  // 지금 보는 결과(지역·분야·탭이 주소에 들어 있다)를 다른 사람에게 보낸다.
+  // 지금 보는 결과를 다른 사람에게 보낸다. 주소와 제목은 화면에 보이는 결과의 조건(data.query)과 지금 탭으로 만든다.
+  // 주소창의 값이나 입력 칸의 값은 쓰지 않는다(입력만 바꿔 둔 조건, 화면 안 이동 표시 #… 가 섞이지 않게).
   // 휴대폰에서는 기기의 공유 창(카카오톡·문자 등)이 열리고, 안 되면 주소를 복사한다.
   const [copied, setCopied] = useState(false);
   async function share() {
-    const url = window.location.href;
+    const found = data?.query;
+    const url = found ? resultUrl(found, tab, window.location) : window.location.href;
     try {
-      if (navigator.share) { await navigator.share({ title: `${sido} ${preset} 재취업 정보 | 50+ 재취업 길잡이`, url }); return; }
+      if (navigator.share) { await navigator.share({ title: shareTitle(found), url }); return; }
       await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
@@ -233,7 +244,7 @@ export default function App() {
 
   function pickTab(k) {
     setTab(k);
-    syncUrl({ tab: k });
+    syncUrl(k);
   }
 
   // 국비 교육 탭의 '새일센터 연락처 보기' → 취업 탭으로 바꾸고 그 목록까지 내려간다
